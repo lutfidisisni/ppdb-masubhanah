@@ -346,6 +346,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'peminatan' => $old['peminatan'],
                 'jalur'     => $old['jalur'],
             ];
+            // Token unduh bukti (sesi): hanya browser ini, hanya nomor ini, 1 jam.
+            $_SESSION['bukti_no'] = $no;
+            $_SESSION['bukti_token'] = bin2hex(random_bytes(16));
+            $_SESSION['bukti_exp'] = time() + 3600;
+            $success['token'] = $_SESSION['bukti_token'];
         } catch (PDOException $ex) {
             if ($ex->getCode() === '23000') {
                 $errors['nik'] = 'NIK ini sudah terdaftar. Bila Anda sudah mendaftar sebelumnya, hubungi panitia PPDB.';
@@ -430,7 +435,8 @@ function chk($k, $v): string
       <p class="mt-3"><strong>Simpan nomor pendaftaran ini.</strong> Nomor tersebut dipakai
         untuk mengecek status pendaftaran ke panitia PPDB.</p>
       <p class="mt-4 text-center">
-        <a class="btn" href="index.php"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke Beranda</a>
+        <a class="btn" href="unduh-bukti.php?no=<?php echo urlencode($success['no']); ?>&amp;t=<?php echo e($success['token']); ?>"><i class="fa-solid fa-download" aria-hidden="true"></i> Unduh Bukti Pendaftaran (PDF)</a>
+        <a class="btn btn-outline" href="index.php"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke Beranda</a>
       </p>
     </div>
 

@@ -1,39 +1,23 @@
 <?php
 /**
- * PPDB MA Subhanah Subah — Admin: export CSV
+ * PPDB MA Subhanah Subah — Admin: export Excel (XLSX)
  * Mode:
  *   laporan  — daftar pendaftar lengkap (filter q/peminatan/jalur/status/
  *              dari/sampai/sekolah, sama seperti laporan.php)
  *   hari-ini — pendaftar hari ini saja
  *   sekolah  — rekap per SMP/MTs asal
  *   rekap&jenis=jalur|peminatan|jk|status|tanggal|kabupaten|kecamatan|prestasi
+ * File .xlsx asli dibuat writer murni di lib/xlsx.php (tanpa dependensi);
+ * semua sel ditulis sebagai teks supaya NIK 16 digit & nomor HP berawalan 0
+ * tidak rusak.
  */
 require __DIR__ . '/auth.php';
 require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../lib/xlsx.php';
 
 $mode = isset($_GET['mode']) ? (string) $_GET['mode'] : 'laporan';
 
-function csv_kirim($filename, $header, $rows)
-{
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="' . $filename . '"');
-    header('Pragma: no-cache');
-    header('Expires: 0');
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membuka UTF-8 dengan benar
-    fputcsv($out, $header, ';');
-    foreach ($rows as $row) {
-        $line = [];
-        foreach ($header as $i => $h) {
-            $line[] = isset($row[$i]) ? $row[$i] : '';
-        }
-        fputcsv($out, $line, ';');
-    }
-    fclose($out);
-    exit;
-}
-
-function csv_gagal($msg)
+function xlsx_gagal($msg)
 {
     http_response_code(500);
     echo $msg;
@@ -54,8 +38,8 @@ try {
         foreach ($stmt->fetchAll() as $r) {
             $rows[] = [$r['asal_sekolah'], $r['total'], $r['mipa'], $r['ips']];
         }
-        log_admin('Export CSV', 'Rekap per sekolah.');
-        csv_kirim('ppdb-per-sekolah-' . date('Ymd-Hi') . '.csv',
+        log_admin('Export Excel', 'Rekap per sekolah.');
+        xlsx_kirim('ppdb-per-sekolah-' . date('Ymd-Hi') . '.xlsx',
             ['SMP/MTs Asal', 'Jumlah Pendaftar', 'MIPA', 'IPS'], $rows);
     }
 
@@ -80,7 +64,7 @@ try {
                             ['Jenis Prestasi', 'Nama Lomba/Event & Tingkat', 'Jumlah'], 'prestasi'],
         ];
         if (!isset($map[$jenis])) {
-            csv_gagal('Jenis rekap tidak valid.');
+            xlsx_gagal('Jenis rekap tidak valid.');
         }
         list($sql, $header, $slug) = $map[$jenis];
         $stmt = $pdo->query($sql);
@@ -91,8 +75,8 @@ try {
             }
             $rows[] = $r;
         }
-        log_admin('Export CSV', 'Rekap: ' . $jenis . '.');
-        csv_kirim('ppdb-rekap-' . $slug . '-' . date('Ymd-Hi') . '.csv', $header, $rows);
+        log_admin('Export Excel', 'Rekap: ' . $jenis . '.');
+        xlsx_kirim('ppdb-rekap-' . $slug . '-' . date('Ymd-Hi') . '.xlsx', $header, $rows);
     }
 
     // --- Mode laporan & hari-ini: daftar pendaftar lengkap ---
@@ -108,7 +92,7 @@ try {
     $params = [];
     if ($mode === 'hari-ini') {
         $where[] = 'DATE(created_at) = CURDATE()';
-        $filename = 'ppdb-hari-ini-' . date('Ymd-Hi') . '.csv';
+        $filename = 'ppdb-hari-ini-' . date('Ymd-Hi') . '.xlsx';
     } else {
         $q         = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
         $peminatan = isset($_GET['peminatan']) ? (string) $_GET['peminatan'] : '';
@@ -145,7 +129,7 @@ try {
             $where[] = 'DATE(created_at) <= :sampai';
             $params[':sampai'] = $sampai;
         }
-        $filename = 'ppdb-pendaftar-' . date('Ymd-Hi') . '.csv';
+        $filename = 'ppdb-pendaftar-' . date('Ymd-Hi') . '.xlsx';
     }
     $sql_where = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
     $stmt = $pdo->prepare('SELECT ' . implode(', ', $columns) . ' FROM pendaftar ' . $sql_where . ' ORDER BY id DESC');
@@ -158,8 +142,8 @@ try {
         }
         $rows[] = $line;
     }
-    log_admin('Export CSV', 'Daftar pendaftar (' . $mode . '), ' . count($rows) . ' baris.');
-    csv_kirim($filename, $columns, $rows);
+    log_admin('Export Excel', 'Daftar pendaftar (' . $mode . '), ' . count($rows) . ' baris.');
+    xlsx_kirim($filename, $columns, $rows);
 } catch (PDOException $ex) {
-    csv_gagal('Tidak dapat membaca data.');
+    xlsx_gagal('Tidak dapat membaca data.');
 }

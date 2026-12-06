@@ -108,7 +108,7 @@ $qs = function ($over = []) use ($dari, $sampai, $aksi) {
 
 <main class="section">
   <div class="container">
-    <?php echo judul_halaman('fa-clock-rotate-left', 'Log', 'Aktivitas yang tercatat: login/logout, lihat/tambah/ubah/hapus pendaftar, ubah status, export CSV, backup database, dan ubah pengaturan. Terbaru dulu.', [['Dashboard', 'index.php'], ['Log', null]], '<span class="count-pill">Total: <strong>' . number_format($total, 0, ',', '.') . '</strong> catatan</span>'); ?>
+    <?php echo judul_halaman('fa-clock-rotate-left', 'Log', 'Aktivitas yang tercatat: login/logout, lihat/tambah/ubah/hapus pendaftar, ubah status, export Excel, backup database, dan ubah pengaturan. Terbaru dulu.', [['Dashboard', 'index.php'], ['Log', null]], '<span class="count-pill">Total: <strong>' . number_format($total, 0, ',', '.') . '</strong> catatan</span>'); ?>
 
     <form method="get" action="logs.php" class="toolbar toolbar-filter no-print">
       <div class="field">

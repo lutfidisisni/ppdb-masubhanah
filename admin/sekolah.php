@@ -3,7 +3,7 @@
  * PPDB MA Subhanah Subah — Admin: Laporan Berdasarkan Sekolah
  * Rekap dikelompokkan per SMP/MTs asal: nama sekolah, jumlah pendaftar,
  * rincian per peminatan. Klik nama sekolah untuk melihat daftar
- * pendaftar dari sekolah itu. Export CSV + cetak (kertas F4).
+ * pendaftar dari sekolah itu. Export Excel + cetak (kertas F4).
  */
 require __DIR__ . '/auth.php';
 require __DIR__ . '/../config.php';
@@ -47,7 +47,7 @@ try {
     <?php endif; ?>
 
     <div class="toolbar no-print">
-      <a class="btn btn-outline btn-sm" href="export.php?mode=sekolah"><i class="fa-solid fa-file-export"></i> Export CSV</a>
+      <a class="btn btn-outline btn-sm" href="export.php?mode=sekolah"><i class="fa-solid fa-file-export"></i> Export Excel</a>
       <button type="button" class="btn btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak</button>
     </div>
 

@@ -3,7 +3,7 @@
  * PPDB MA Subhanah Subah — Admin: Laporan Pendaftaran
  * Tabel lengkap semua pendaftar: pencarian (nama/NIK/NISN/no. pendaftaran),
  * filter peminatan/jalur/status/rentang tanggal/sekolah, lihat detail,
- * ubah status, hapus, export CSV, cetak (kertas F4).
+ * ubah status, hapus, export Excel, cetak (kertas F4).
  */
 require __DIR__ . '/auth.php';
 require __DIR__ . '/../config.php';
@@ -157,7 +157,7 @@ $base_q = http_build_query($filter_q);
 <main class="section">
   <div class="container">
     <?php echo kop_cetak('Laporan Pendaftaran PPDB ' . setting('tahun_ajaran', '2027/2028')); ?>
-    <?php echo judul_halaman('fa-clipboard-list', 'Laporan Pendaftaran', 'Tabel lengkap semua pendaftar — cari, filter, ubah status, hapus, export CSV, dan cetak (kertas F4).', [['Dashboard', 'index.php'], ['Laporan Pendaftaran', null]], '<span class="count-pill">Total: <strong>' . (int) $total . '</strong> pendaftar</span>' . ($sekolah !== '' ? ' <span class="count-pill">Sekolah: <strong>' . e($sekolah) . '</strong> <a href="laporan.php" title="Hapus filter sekolah">&times;</a></span>' : '')); ?>
+    <?php echo judul_halaman('fa-clipboard-list', 'Laporan Pendaftaran', 'Tabel lengkap semua pendaftar — cari, filter, ubah status, hapus, export Excel, dan cetak (kertas F4).', [['Dashboard', 'index.php'], ['Laporan Pendaftaran', null]], '<span class="count-pill">Total: <strong>' . (int) $total . '</strong> pendaftar</span>' . ($sekolah !== '' ? ' <span class="count-pill">Sekolah: <strong>' . e($sekolah) . '</strong> <a href="laporan.php" title="Hapus filter sekolah">&times;</a></span>' : '')); ?>
 
     <?php if ($pesan !== ''): ?>
     <div class="alert alert-success no-print"><?php echo e($pesan); ?></div>
@@ -210,7 +210,7 @@ $base_q = http_build_query($filter_q);
       <?php endif; ?>
       <div class="toolbar-actions">
         <button type="submit" class="btn btn-sm"><i class="fa-solid fa-filter"></i> Filter</button>
-        <a class="btn btn-outline btn-sm" href="export.php?mode=laporan&amp;<?php echo e($base_q); ?>"><i class="fa-solid fa-file-export"></i> Export CSV</a>
+        <a class="btn btn-outline btn-sm" href="export.php?mode=laporan&amp;<?php echo e($base_q); ?>"><i class="fa-solid fa-file-export"></i> Export Excel</a>
         <button type="button" class="btn btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak</button>
       </div>
     </form>

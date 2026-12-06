@@ -4,7 +4,7 @@
  * Rekap per jalur, per peminatan, per jenis kelamin, per status,
  * per tanggal (harian, 30 hari terakhir), per kabupaten/kota,
  * per kecamatan, dan rekap jalur Prestasi (jenis prestasi + nama lomba).
- * Setiap rekap bisa di-export CSV dan seluruh halaman bisa dicetak (F4).
+ * Setiap rekap bisa di-export Excel dan seluruh halaman bisa dicetak (F4).
  */
 require __DIR__ . '/auth.php';
 require __DIR__ . '/../config.php';
@@ -80,7 +80,7 @@ function rekap_tabel($rows, $cols, $export_jenis): string
         }
     }
     $html .= '</tbody></table></div>';
-    $html .= '<p class="mt-2 no-print"><a class="btn btn-outline btn-sm" href="export.php?mode=rekap&amp;jenis=' . e($export_jenis) . '">Export CSV</a></p>';
+    $html .= '<p class="mt-2 no-print"><a class="btn btn-outline btn-sm" href="export.php?mode=rekap&amp;jenis=' . e($export_jenis) . '">Export Excel</a></p>';
     return $html;
 }
 ?>

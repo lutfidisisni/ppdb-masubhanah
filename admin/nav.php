@@ -68,7 +68,8 @@ function avatar_warna($nama): string
     $daftar = ['av-blue', 'av-teal', 'av-amber', 'av-rose', 'av-green', 'av-sky'];
     return $daftar[abs(crc32((string) $nama)) % count($daftar)];
 }
-$inisial_admin = strtoupper(substr((string) ($_SESSION['admin_username'] ?? 'A'), 0, 1));
+$nama_tampil = (string) ($_SESSION['admin_nama'] ?? $_SESSION['admin_username'] ?? 'Admin');
+$inisial_admin = strtoupper(substr($nama_tampil, 0, 1));
 ?>
 <header class="admin-bar">
   <div class="admin-bar-inner">
@@ -83,7 +84,7 @@ $inisial_admin = strtoupper(substr((string) ($_SESSION['admin_username'] ?? 'A')
     </form>
     <span class="admin-bar-right">
       <span class="admin-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <?php echo e(date('d/m/Y')); ?></span>
-      <span class="admin-user"><span class="avatar avatar-sm"><?php echo e($inisial_admin); ?></span> <?php echo e($_SESSION['admin_username']); ?></span>
+      <span class="admin-user"><span class="avatar avatar-sm"><?php echo e($inisial_admin); ?></span> <?php echo e($nama_tampil); ?></span>
     </span>
   </div>
 </header>
@@ -98,6 +99,7 @@ $inisial_admin = strtoupper(substr((string) ($_SESSION['admin_username'] ?? 'A')
     <?php echo nav_link('rekap', 'rekap.php', 'fa-chart-simple', 'Rekap'); ?>
     <div class="sidebar-group">Sistem</div>
     <?php echo nav_link('pengaturan', 'pengaturan.php', 'fa-gear', 'Pengaturan'); ?>
+    <?php echo nav_link('akun', 'akun.php', 'fa-user-gear', 'Akun Admin'); ?>
     <?php echo nav_link('backup', 'backup.php', 'fa-database', 'Backup'); ?>
     <?php echo nav_link('log', 'logs.php', 'fa-clock-rotate-left', 'Log'); ?>
   </nav>

@@ -9,6 +9,13 @@ Isi paket:
   alur, jadwal, poster, kontak).
 - `daftar.php` — formulir pendaftaran **multi-step 7 langkah** + halaman sukses
   dengan nomor pendaftaran (format `PPDB-2027-G1-0001` untuk Gelombang I, `PPDB-2027-G2-0001` untuk Gelombang II — nomor urut dihitung per gelombang dari tanggal daftar).
+  Halaman sukses menyediakan tombol **Unduh Bukti Pendaftaran (PDF)**.
+- `unduh-bukti.php` — endpoint unduh bukti PDF (satu halaman A4: kop + nomor +
+  nama + jalur + peminatan + gelombang + tanggal daftar). Dijaga token sesi
+  1 jam yang dibuat saat submit — hanya browser pendaftar itu, hanya untuk
+  nomornya sendiri; tanpa token cocok mengembalikan 403.
+- `lib/fpdf.php` (+ `lib/font/*.json`) — pustaka FPDF 1.9 (Setasign) untuk
+  pembuatan PDF, tanpa dependensi Composer.
 - `cek-nik.php` — endpoint AJAX untuk cek NIK saat mengetik.
 - `config.php` — kredensial database (satu file, mudah diisi).
 - `install.sql` — skema tabel `pendaftar` + `admin` + `settings` + `admin_logs`
@@ -19,7 +26,7 @@ Isi paket:
   wilayah Indonesia, cek NIK, ringkasan konfirmasi.
 - `assets/poster-ppdb.png` — poster resmi PPDB (ditampilkan di landing page).
 - `admin/` — panel admin: login, daftar pendaftar, detail, ubah status,
-  hapus, export CSV, setup akun pertama (`setup.php`), **pengaturan
+  hapus, export Excel, setup akun pertama (`setup.php`), **pengaturan
   (`pengaturan.php`), backup (`backup.php`), log aktivitas (`logs.php`)**.
 
 Teknologi: **PHP 7.4+ (tanpa framework), MySQL via PDO + prepared statement**.
@@ -154,21 +161,21 @@ Per Sekolah, Rekap, Pengaturan, Backup, Log.
 - **Laporan Pendaftaran** (`admin/laporan.php`): tabel lengkap semua
   pendaftar; pencarian nama/NIK/NISN/no. pendaftaran; filter
   peminatan/jalur/status/rentang tanggal/sekolah; pagination 20/baris;
-  ubah status; hapus; export CSV; cetak.
+  ubah status; hapus; export Excel; cetak.
 - **Pendaftar Hari Ini** (`admin/hari-ini.php`): pendaftar yang mendaftar
-  hari ini saja (tanggal server); export CSV; cetak.
+  hari ini saja (tanggal server); export Excel; cetak.
 - **Per Sekolah** (`admin/sekolah.php`): rekap per SMP/MTs asal
   (jumlah pendaftar + rincian MIPA/IPS); klik nama sekolah untuk melihat
-  daftar pendaftarnya; export CSV; cetak.
+  daftar pendaftarnya; export Excel; cetak.
 - **Rekap** (`admin/rekap.php`): per jalur, per peminatan, per jenis
   kelamin, per status, per tanggal (harian, 30 hari terakhir),
   per kabupaten/kota, per kecamatan (20 teratas), dan rekap jalur
   Prestasi (jenis prestasi + nama lomba); masing-masing bisa di-export
-  CSV; seluruh halaman bisa dicetak.
+  Excel; seluruh halaman bisa dicetak.
 - **Detail** (`admin/detail.php`): seluruh data pendaftar per kelompok;
   ubah status (Baru / Diverifikasi / Diterima / Ditolak); hapus
   (konfirmasi dulu); tombol **Cetak Formulir**.
-- **Export CSV** (`admin/export.php`): mode `laporan`, `hari-ini`,
+- **Export Excel** (`admin/export.php`): mode `laporan`, `hari-ini`,
   `sekolah`, dan `rekap&jenis=...`; delimiter `;`, UTF-8 + BOM agar
   rapi dibuka di Excel; mengikuti filter yang sedang aktif.
 - **Pengaturan** (`admin/pengaturan.php`): lihat § 6 di bawah.
@@ -217,7 +224,7 @@ admin, aksi, detail, IP):
 - Login (berhasil/gagal), Logout
 - Lihat Pendaftar (halaman detail), Pendaftar Baru (formulir publik),
   Ubah Status, Hapus Pendaftar
-- Export CSV, Backup Database, Ubah Pengaturan
+- Export Excel, Backup Database, Ubah Pengaturan
 
 Halaman Log menampilkan catatan terbaru dulu, dengan filter tanggal
 (dari/sampai) dan aksi, pagination 30/baris. Catatan log tidak
