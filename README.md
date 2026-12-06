@@ -8,7 +8,7 @@ Isi paket:
 - `index.php` — landing page (hero, tentang, keunggulan, 4 pilar, peminatan,
   alur, jadwal, poster, kontak).
 - `daftar.php` — formulir pendaftaran **multi-step 7 langkah** + halaman sukses
-  dengan nomor pendaftaran (format `PPDB-2027-0001`).
+  dengan nomor pendaftaran (format `PPDB-2027-G1-0001` untuk Gelombang I, `PPDB-2027-G2-0001` untuk Gelombang II — nomor urut dihitung per gelombang dari tanggal daftar).
 - `cek-nik.php` — endpoint AJAX untuk cek NIK saat mengetik.
 - `config.php` — kredensial database (satu file, mudah diisi).
 - `install.sql` — skema tabel `pendaftar` + `admin` + `settings` + `admin_logs`

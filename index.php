@@ -46,14 +46,14 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
   </div>
 </header>
 
-<section class="hero-bg py-14 text-white sm:py-16">
+<section class="hero-bg sec-pad text-white">
   <div class="relative z-[1] mx-auto w-full max-w-[1080px] px-4">
-    <div class="grid items-center gap-9 lg:grid-cols-[1.15fr_0.85fr]">
+    <div class="grid items-center gap-5 lg:grid-cols-[1.15fr_0.85fr]">
       <div>
         <span class="badge-sky">KUOTA MASIH TERSEDIA</span>
         <span class="badge-glass">PPDB Tahun Ajaran <?php echo e(setting('tahun_ajaran', '2027/2028')); ?></span>
         <h1 class="mb-3 mt-3.5 text-[clamp(1.9rem,4.6vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.025em]">Penerimaan Peserta Didik Baru<br><?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?></h1>
-        <p class="mb-5 max-w-[640px] text-[1.13rem] leading-relaxed text-sky-50/95">Madrasah Aliyah swasta di bawah naungan Kementerian Agama RI.
+        <p class="mb-4 max-w-[640px] text-[15px] leading-relaxed text-sky-50/95">Madrasah Aliyah swasta di bawah naungan Kementerian Agama RI.
           Membina generasi berilmu, berakhlak, dan berprestasi dalam lingkungan Islami.</p>
         <p class="hero-note">
           <strong>Kamu gagal mendaftar di SMA / SMK Negeri?</strong> Tenang, masih ada
@@ -77,11 +77,11 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
   </div>
 </section>
 
-<section class="py-11" id="tentang">
+<section class="sec-pad" id="tentang">
   <div class="mx-auto w-full max-w-[1080px] px-4">
     <h2 class="sec-h2">Tentang Madrasah</h2>
     <p class="sec-sub"><?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?> — Kauman, Desa Subah, Kecamatan Subah, Kabupaten Batang.</p>
-    <div class="grid gap-5 md:grid-cols-2">
+    <div class="grid gap-3 md:grid-cols-2">
       <div class="card">
         <p><?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?> (MA SUBHANAH) adalah Madrasah Aliyah swasta yang
           berdiri pada 10 Februari 2003 dan berada di bawah naungan Kementerian
@@ -101,83 +101,83 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
   </div>
 </section>
 
-<section class="bg-white py-11" id="keunggulan">
+<section class="bg-white sec-pad" id="keunggulan">
   <div class="mx-auto w-full max-w-[1080px] px-4">
     <h2 class="sec-h2">Keunggulan Kami</h2>
     <p class="sec-sub">Alasan orang tua mempercayakan putra-putrinya kepada kami.</p>
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Beasiswa Prestasi</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Beasiswa Prestasi</h3>
         <p class="text-[15px] text-muted">Beasiswa akademik &amp; non akademik bagi siswa berprestasi.</p>
       </div>
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Beasiswa Sosial</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Beasiswa Sosial</h3>
         <p class="text-[15px] text-muted">Bantuan bagi siswa dari keluarga kurang mampu agar tetap bisa sekolah.</p>
       </div>
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-house" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Pondok Pesantren Putra &amp; Putri</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Pondok Pesantren Putra &amp; Putri</h3>
         <p class="text-[15px] text-muted">Tersedia pondok pesantren putra dan putri — tempat tinggal berasrama yang aman dan terbina.</p>
       </div>
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-mosque" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Lingkungan Islami</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Lingkungan Islami</h3>
         <p class="text-[15px] text-muted">Pembinaan akhlak dan ibadah dalam keseharian madrasah.</p>
       </div>
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">One Day Service</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">One Day Service</h3>
         <p class="text-[15px] text-muted">Layanan pendaftaran selesai dalam satu hari.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="py-11" id="pilar">
+<section class="sec-pad" id="pilar">
   <div class="mx-auto w-full max-w-[1080px] px-4">
     <h2 class="sec-h2">Empat Pilar Madrasah</h2>
     <p class="sec-sub">Yang kami pegang dalam mendidik setiap siswa.</p>
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Prestasi Akademik</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Prestasi Akademik</h3>
         <p class="text-[15px] text-muted">Pembinaan prestasi akademik melalui pembelajaran yang berkualitas.</p>
       </div>
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-medal" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Prestasi Non Akademik</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Prestasi Non Akademik</h3>
         <p class="text-[15px] text-muted">Pengembangan bakat dan minat di luar kelas — olahraga, seni, dan organisasi.</p>
       </div>
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Pendidikan Berkualitas</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Pendidikan Berkualitas</h3>
         <p class="text-[15px] text-muted">Pendidikan yang bermutu dengan guru yang peduli pada setiap siswa.</p>
       </div>
       <div class="card">
         <div class="feature-icon"><i class="fa-solid fa-mosque" aria-hidden="true"></i></div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Lingkungan Islami</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Lingkungan Islami</h3>
         <p class="text-[15px] text-muted">Akhlak mulia dan ibadah menjadi bagian dari keseharian siswa.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="py-11" id="peminatan">
+<section class="sec-pad" id="peminatan">
   <div class="mx-auto w-full max-w-[1080px] px-4">
     <h2 class="sec-h2">Peminatan</h2>
     <p class="sec-sub">Dua peminatan yang dapat dipilih saat mendaftar.</p>
-    <div class="grid gap-5 md:grid-cols-2">
+    <div class="grid gap-3 md:grid-cols-2">
       <div class="card">
-        <h3 class="mb-1.5 text-[19px] font-bold text-brand-dark">MIPA</h3>
+        <h3 class="mb-1.5 text-[17px] font-bold text-brand-dark">MIPA</h3>
         <p class="text-[15px]">Matematika dan Ilmu Pengetahuan Alam — untuk siswa yang menyukai
           matematika, fisika, kimia, dan biologi, serta bercita-cita melanjutkan
           ke bidang sains, kesehatan, dan teknologi.</p>
         <span class="tag mt-3">Matematika &middot; Fisika &middot; Kimia &middot; Biologi</span>
       </div>
       <div class="card">
-        <h3 class="mb-1.5 text-[19px] font-bold text-brand-dark">IPS</h3>
+        <h3 class="mb-1.5 text-[17px] font-bold text-brand-dark">IPS</h3>
         <p class="text-[15px]">Ilmu Pengetahuan Sosial — untuk siswa yang menyukai ekonomi, sejarah,
           geografi, dan sosiologi, serta bercita-cita di bidang sosial, hukum,
           dan kewirausahaan.</p>
@@ -187,7 +187,7 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
   </div>
 </section>
 
-<section class="py-11" id="syarat">
+<section class="sec-pad" id="syarat">
   <div class="mx-auto w-full max-w-[1080px] px-4">
     <h2 class="sec-h2">Persyaratan Pendaftaran</h2>
     <p class="sec-sub">Siapkan berkas-berkas berikut saat daftar ulang.</p>
@@ -204,13 +204,13 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
   </div>
 </section>
 
-<section class="bg-white py-11" id="ekskul">
+<section class="bg-white sec-pad" id="ekskul">
   <div class="mx-auto w-full max-w-[1080px] px-4">
     <h2 class="sec-h2">Ekstrakurikuler &amp; Life Skill</h2>
     <p class="sec-sub">Pengembangan bakat, minat, dan keterampilan hidup di luar kelas.</p>
-    <div class="grid gap-5 md:grid-cols-2">
+    <div class="grid gap-3 md:grid-cols-2">
       <div class="card">
-        <h3 class="mb-1.5 text-[19px] font-bold text-brand-dark">Ekstrakurikuler</h3>
+        <h3 class="mb-1.5 text-[17px] font-bold text-brand-dark">Ekstrakurikuler</h3>
         <ul class="contact-list">
           <li>Olahraga</li>
           <li>Marching Band</li>
@@ -220,7 +220,7 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
         </ul>
       </div>
       <div class="card">
-        <h3 class="mb-1.5 text-[19px] font-bold text-brand-dark">Life Skill</h3>
+        <h3 class="mb-1.5 text-[17px] font-bold text-brand-dark">Life Skill</h3>
         <ul class="contact-list">
           <li>Bahasa Inggris &amp; Jepang</li>
           <li>Jahit</li>
@@ -231,34 +231,34 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
   </div>
 </section>
 
-<section class="bg-white py-11" id="alur">
+<section class="bg-white sec-pad" id="alur">
   <div class="mx-auto w-full max-w-[1080px] px-4">
     <h2 class="sec-h2">Alur Pendaftaran</h2>
     <p class="sec-sub">Empat langkah mudah menjadi siswa MA Subhanah Subah.</p>
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div class="card">
         <div class="step-num">1</div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Isi Formulir Online</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Isi Formulir Online</h3>
         <p class="text-[15px] text-muted">Lengkapi data diri, data orang tua, dan pilihan peminatan pada formulir pendaftaran.</p>
       </div>
       <div class="card">
         <div class="step-num">2</div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Verifikasi Panitia</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Verifikasi Panitia</h3>
         <p class="text-[15px] text-muted">Panitia PPDB memeriksa kelengkapan dan kebenaran data pendaftar.</p>
       </div>
       <div class="card">
         <div class="step-num">3</div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Pengumuman Hasil</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Pengumuman Hasil</h3>
         <p class="text-[15px] text-muted">Hasil seleksi diumumkan oleh panitia dan dapat dicek dengan nomor pendaftaran.</p>
       </div>
       <div class="card">
         <div class="step-num">4</div>
-        <h3 class="mb-1.5 text-[17px] font-bold">Daftar Ulang</h3>
+        <h3 class="mb-1.5 text-[15px] font-bold">Daftar Ulang</h3>
         <p class="text-[15px] text-muted">Calon siswa yang diterima melakukan daftar ulang sesuai jadwal yang ditentukan.</p>
       </div>
     </div>
     <div class="card mt-5">
-      <h3 class="mb-1.5 text-[19px] font-bold text-brand-dark">Jadwal Pendaftaran</h3>
+      <h3 class="mb-1.5 text-[17px] font-bold text-brand-dark">Jadwal Pendaftaran</h3>
       <ul class="contact-list">
         <li><strong><?php echo e(setting('gelombang1_nama', 'Gelombang I')); ?></strong> <?php echo e(tgl_panjang(setting('gelombang1_mulai', '2027-01-05'))); ?> &ndash; <?php echo e(tgl_panjang(setting('gelombang1_selesai', '2027-04-05'))); ?></li>
         <li><strong><?php echo e(setting('gelombang2_nama', 'Gelombang II')); ?></strong> <?php echo e(tgl_panjang(setting('gelombang2_mulai', '2027-04-06'))); ?> &ndash; <?php echo e(tgl_panjang(setting('gelombang2_selesai', '2027-07-06'))); ?></li>
@@ -271,7 +271,7 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
   </div>
 </section>
 
-<section class="bg-white py-11" id="poster">
+<section class="bg-white sec-pad" id="poster">
   <div class="mx-auto w-full max-w-[1080px] px-4 text-center">
     <h2 class="sec-h2">Poster PPDB 2027</h2>
     <p class="sec-sub">Sebarkan ke calon siswa dan orang tua.</p>
@@ -283,11 +283,11 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
   </div>
 </section>
 
-<section class="contact-band-bg py-11 text-sky-50" id="kontak">
+<section class="contact-band-bg sec-pad text-sky-50" id="kontak">
   <div class="relative z-[1] mx-auto w-full max-w-[1080px] px-4">
     <h2 class="sec-h2 text-white">Kontak &amp; Informasi</h2>
     <p class="sec-sub text-sky-100/70">Ada yang ingin ditanyakan soal pendaftaran? Panitia siap membantu — chat langsung, atau kunjungi madrasah kami.</p>
-    <div class="grid gap-[18px] lg:grid-cols-[1fr_1.15fr]">
+    <div class="grid gap-3 lg:grid-cols-[1fr_1.15fr]">
       <div class="wa-card">
         <div class="wa-icon">
           <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>

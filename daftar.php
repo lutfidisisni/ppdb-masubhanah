@@ -312,7 +312,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':motivasi'        => $old['motivasi'],
             ]);
             $id = (int) $pdo->lastInsertId();
-            $no = 'PPDB-' . PPDB_TAHUN . '-' . str_pad((string) $id, 4, '0', STR_PAD_LEFT);
+            // Nomor dibedakan per gelombang: PPDB-2027-G1-0001 / PPDB-2027-G2-0001.
+            // Gelombang dilihat dari tanggal daftar (CURDATE, sama dengan created_at)
+            // vs rentang di Pengaturan; nomor urut = posisi pendaftar di gelombang itu.
+            $hari_ini = (string) $pdo->query('SELECT CURDATE()')->fetchColumn();
+            $g1_selesai = setting('gelombang1_selesai', '');
+            $gel = ($g1_selesai === '' || $hari_ini <= $g1_selesai) ? 'G1' : 'G2';
+            $g_mulai = setting($gel === 'G1' ? 'gelombang1_mulai' : 'gelombang2_mulai', '');
+            $g_selesai = $gel === 'G1' ? $g1_selesai : setting('gelombang2_selesai', '');
+            if ($g_mulai !== '' && $g_selesai !== '') {
+                $cnt = $pdo->prepare('SELECT COUNT(*) FROM pendaftar WHERE DATE(created_at) BETWEEN :m AND :s');
+                $cnt->execute([':m' => $g_mulai, ':s' => $g_selesai]);
+                $urut = (int) $cnt->fetchColumn(); // baris ini sudah terhitung
+            } else {
+                $urut = $id; // tanggal gelombang belum diisi: pakai nomor urut global
+            }
+            $urut = max(1, $urut);
+            do {
+                $no = 'PPDB-' . PPDB_TAHUN . '-' . $gel . '-' . str_pad((string) $urut, 4, '0', STR_PAD_LEFT);
+                $cek = $pdo->prepare('SELECT COUNT(*) FROM pendaftar WHERE no_pendaftaran = :no');
+                $cek->execute([':no' => $no]);
+                $bentrok = (int) $cek->fetchColumn() > 0;
+                if ($bentrok) {
+                    $urut++;
+                }
+            } while ($bentrok);
             $upd = $pdo->prepare('UPDATE pendaftar SET no_pendaftaran = :no WHERE id = :id');
             $upd->execute([':no' => $no, ':id' => $id]);
             log_admin('Pendaftar Baru', $no . ' — ' . $old['nama_lengkap'] . ' (' . $old['jalur'] . ' / ' . $old['peminatan'] . ').');
