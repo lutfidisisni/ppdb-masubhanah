@@ -73,7 +73,7 @@ function rekap_stat($arr, $k): int
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pendaftar Hari Ini — Admin PPDB MA Subhanah Subah</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261206d">
+<link rel="stylesheet" href="../assets/style.css?v=20261206e">
 </head>
 <body>
 
@@ -145,7 +145,7 @@ function rekap_stat($arr, $k): int
             <th>Peminatan</th>
             <th>Jalur</th>
             <th>Status</th>
-            <th>Jam Daftar</th>
+            <th>Tgl Daftar</th>
             <th class="no-print">Aksi</th>
           </tr>
         </thead>
@@ -161,7 +161,7 @@ function rekap_stat($arr, $k): int
             <td><?php echo e($r['peminatan']); ?></td>
             <td><?php echo e($r['jalur']); ?></td>
             <td><span class="status status-<?php echo e($r['status']); ?>"><?php echo e($r['status']); ?></span></td>
-            <td><?php echo e(date('H:i', strtotime($r['created_at']))); ?></td>
+            <td><?php echo e(date('d/m/Y H:i', strtotime($r['created_at']))); ?></td>
             <td class="no-print"><a class="btn btn-outline btn-sm" href="detail.php?id=<?php echo (int) $r['id']; ?>">Detail</a></td>
           </tr>
           <?php endforeach; ?>

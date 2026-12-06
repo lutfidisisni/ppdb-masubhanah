@@ -399,7 +399,7 @@ function chk($k, $v): string
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formulir Pendaftaran — PPDB MA Subhanah Subah</title>
 <meta name="description" content="Formulir pendaftaran peserta didik baru MA Subhanah Subah, Subah, Batang.">
-<link rel="stylesheet" href="assets/tailwind.css?v=20261206d">
+<link rel="stylesheet" href="assets/tailwind.css?v=20261206f">
 <link rel="stylesheet" href="assets/fontawesome/css/all.min.css?v=20261206d">
 </head>
 <body>

@@ -88,7 +88,7 @@ function show($v): string
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detail Pendaftar — Admin PPDB MA Subhanah Subah</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261206d">
+<link rel="stylesheet" href="../assets/style.css?v=20261206e">
 </head>
 <body>
 

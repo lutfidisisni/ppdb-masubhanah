@@ -20,7 +20,7 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PPDB <?php echo e(setting('tahun_ajaran', '2027/2028')); ?> — <?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?> | Madrasah Aliyah Subah, Batang</title>
 <meta name="description" content="Penerimaan Peserta Didik Baru <?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?>, Subah, Batang. Peminatan MIPA dan IPS. Akreditasi B. Beasiswa prestasi dan sosial, asrama putra dan putri.">
-<link rel="stylesheet" href="assets/tailwind.css?v=20261206d">
+<link rel="stylesheet" href="assets/tailwind.css?v=20261206f">
 <link rel="stylesheet" href="assets/fontawesome/css/all.min.css?v=20261206d">
 </head>
 <body>
@@ -338,17 +338,13 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
       </a>
       <?php endif; ?>
     </div>
-    <p class="mt-5 text-center text-sm text-sky-100/70">Pendaftaran dibuka dua gelombang &mdash; Gelombang I 5 Januari&ndash;5 April 2027, Gelombang II 6 April&ndash;6 Juli 2027.</p>
   </div>
 </section>
 
 <footer class="site-footer">
   <div class="mx-auto w-full max-w-[1080px] px-4">
-    <strong class="text-white"><?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?></strong> &middot; <?php echo e(setting('alamat', 'Jl. Delima No. 1 Kauman, Desa Subah, Kecamatan Subah, Kabupaten Batang, Jawa Tengah')); ?> <?php echo e(setting('kode_pos', '51272')); ?> &middot; NPSN <?php echo e(setting('npsn', '20364938')); ?><br>
-    <span class="text-sky-100/60">Madrasah Aliyah swasta &middot; Akreditasi B &middot; Yayasan <?php echo e(setting('yayasan', 'YSS SUBAH (Yayasan Subhanah Subah), LP Ma\'arif NU')); ?> &middot;
-      WA: <a href="<?php echo e(setting('wa_link', 'https://wa.me/6281225225427')); ?>" target="_blank" rel="noopener"><?php echo e(setting('telepon', '0812 2522 5427')); ?></a> &middot;
-      Instagram / TikTok / YouTube / Facebook:
-      <a href="https://www.instagram.com/<?php echo e($ig); ?>" target="_blank" rel="noopener"><?php echo e(setting('instagram', '@subhanah.official')); ?></a></span>
+    <strong class="text-white"><?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?></strong> &middot; NPSN <?php echo e(setting('npsn', '20364938')); ?><br>
+    <span class="text-sky-100/60">Madrasah Aliyah swasta &middot; Akreditasi B</span>
   </div>
 </footer>
 

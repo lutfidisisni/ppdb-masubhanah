@@ -55,7 +55,7 @@ function show($v): string
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formulir <?php echo e($r['no_pendaftaran']); ?> — PPDB MA Subhanah Subah</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261206d">
+<link rel="stylesheet" href="../assets/style.css?v=20261206e">
 <style>
   @media screen {
     .cetak-wrap { max-width: 800px; margin: 0 auto; }
@@ -116,7 +116,7 @@ function show($v): string
         <div><dt>Kecamatan</dt><dd><?php echo show($r['kecamatan']); ?></dd></div>
         <div><dt>Desa/Kelurahan</dt><dd><?php echo show($r['desa']); ?></dd></div>
         <div><dt>RT / RW</dt><dd><?php echo e($r['rt']); ?> / <?php echo e($r['rw']); ?></dd></div>
-        <div><dt>Alamat Lengkap</dt><dd><?php echo show($r['alamat_lengkap']); ?></dd></div>
+        <div class="span-2"><dt>Alamat Lengkap</dt><dd><?php echo show($r['alamat_lengkap']); ?></dd></div>
       </dl>
     </div>
 
@@ -129,7 +129,7 @@ function show($v): string
         <div><dt>Nama Ibu</dt><dd><?php echo show($r['nama_ibu']); ?></dd></div>
         <div><dt>Pendidikan Ibu</dt><dd><?php echo show($r['pendidikan_ibu']); ?></dd></div>
         <div><dt>Pekerjaan Ibu</dt><dd><?php echo show($r['pekerjaan_ibu']); ?></dd></div>
-        <div><dt>Alamat Orang Tua</dt><dd><?php echo show($r['alamat_ortu']); ?></dd></div>
+        <div class="span-2"><dt>Alamat Orang Tua</dt><dd><?php echo show($r['alamat_ortu']); ?></dd></div>
         <div><dt>Nomor HP Ayah</dt><dd><?php echo show($r['no_hp_ayah']); ?></dd></div>
         <div><dt>Nomor HP Ibu</dt><dd><?php echo show($r['no_hp_ibu']); ?></dd></div>
         <div><dt>Saudara Kandung di MA Subhanah Subah</dt><dd><?php echo show($r['saudara_kandung']); ?></dd></div>
@@ -144,7 +144,7 @@ function show($v): string
         <div><dt>Hubungan dengan Wali</dt><dd><?php echo show($r['hubungan_wali']); ?></dd></div>
         <div><dt>Pendidikan Wali</dt><dd><?php echo show($r['pendidikan_wali']); ?></dd></div>
         <div><dt>Pekerjaan Wali</dt><dd><?php echo show($r['pekerjaan_wali']); ?></dd></div>
-        <div><dt>Alamat Wali</dt><dd><?php echo show($r['alamat_wali']); ?></dd></div>
+        <div class="span-2"><dt>Alamat Wali</dt><dd><?php echo show($r['alamat_wali']); ?></dd></div>
         <div><dt>Nomor HP Wali</dt><dd><?php echo show($r['no_hp_wali']); ?></dd></div>
       </dl>
     </div>
@@ -154,9 +154,9 @@ function show($v): string
       <h3><?php echo ($r['nama_wali'] !== null && $r['nama_wali'] !== '') ? '6' : '5'; ?>. Data Sekolah Asal</h3>
       <dl class="detail">
         <div><dt>Nama SMP/MTs Asal</dt><dd><?php echo show($r['asal_sekolah']); ?></dd></div>
-        <div><dt>Alamat Sekolah Asal</dt><dd><?php echo show($r['alamat_sekolah']); ?></dd></div>
+        <div class="span-2"><dt>Alamat Sekolah Asal</dt><dd><?php echo show($r['alamat_sekolah']); ?></dd></div>
         <div><dt>NISN</dt><dd><?php echo show($r['nisn']); ?></dd></div>
-        <div><dt>Motivasi Mendaftar</dt><dd><?php echo nl2br(e($r['motivasi'])); ?></dd></div>
+        <div class="span-2"><dt>Motivasi Mendaftar</dt><dd><?php echo nl2br(e($r['motivasi'])); ?></dd></div>
       </dl>
     </div>
 

@@ -399,7 +399,7 @@ function chk($k, $v): string
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edit Data Pendaftar — Admin PPDB MA Subhanah Subah</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261206d">
+<link rel="stylesheet" href="../assets/style.css?v=20261206e">
 <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css?v=20261206d">
 </head>
 <body>
