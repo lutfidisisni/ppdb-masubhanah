@@ -1,0 +1,12 @@
+# Kredensial live — jangan pernah masuk repo (config.php berisi password DB produksi)
+config.php
+# Pembuat akun admin pertama — sudah dihapus dari server, jangan sampai hidup lagi via pull
+admin/setup.php
+# Aset biner — sudah ada di server, tidak ikut snapshot push (hanya UTF-8)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.woff2
+*.woff
+*.ico
