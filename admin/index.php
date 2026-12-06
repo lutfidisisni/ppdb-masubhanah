@@ -79,7 +79,7 @@ function feed_icon($aksi): array
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard — Admin PPDB MA Subhanah Subah</title>
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css?v=20261206c">
 </head>
 <body>
 

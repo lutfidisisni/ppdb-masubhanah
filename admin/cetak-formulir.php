@@ -55,7 +55,7 @@ function show($v): string
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formulir <?php echo e($r['no_pendaftaran']); ?> — PPDB MA Subhanah Subah</title>
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css?v=20261206c">
 <style>
   @media screen {
     .cetak-wrap { max-width: 800px; margin: 0 auto; }

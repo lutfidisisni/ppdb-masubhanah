@@ -288,11 +288,30 @@
       if (document.activeElement === input) { ev.preventDefault(); input.select(); }
     });
     input.addEventListener('click', function () {
-      // v3: klik mouse menaruh kursor saat mouseup — seleksi dari 'focus'/'mousedown' kalah
-      // (terbukti 2x: v1 dan v2 tetap menempel "BanyuputihLIMPUNG" lewat mouse, padahal
-      // guard mousedown SUDAH ada di file). Pilih ulang semua teks di 'click'
-      // (setelah mouseup, tak ada lagi yang bisa membatalkan seleksi sebelum mengetik).
-      input.select();
+      // v4: TIGA versi mengandalkan input.select() semuanya kalah oleh mouse
+      // (terbukti live 6 Des: klik ke field yang sudah fokus tetap menempel
+      // "SempuKEPUH" / "LimpungBANYUPUTIH" — Chrome menaruh kursor lagi
+      // setelah 'click', entah lewat apa). Berhenti melawan seleksi:
+      // bila isi sekarang adalah nilai dari daftar, KOSONGKAN field dan
+      // buka daftar penuh — mengetik mulai dari kosong sehingga tidak
+      // mungkin ada dua nama yang menempel. Nilai ketikan bebas (bukan
+      // dari daftar) dibiarkan agar tetap bisa diedit seperti teks biasa.
+      var cur = input.value;
+      if (cur !== '' && items[mapKey] && items[mapKey].indexOf(cur) !== -1) {
+        input.value = '';
+        // Turunan ikut tidak berlaku: kosongkan + nonaktifkan (aktif lagi
+        // begitu induk dipilih ulang).
+        var kids = { provinsi: ['kabupaten', 'kecamatan', 'desa'], kabupaten: ['kecamatan', 'desa'], kecamatan: ['desa'], desa: [] }[mapKey] || [];
+        kids.forEach(function (cid) {
+          var c = $(cid);
+          if (c) { c.value = ''; c.disabled = true; }
+          maps[cid] = {}; items[cid] = [];
+          var cl = $('list-' + cid);
+          if (cl) { cl.innerHTML = ''; }
+        });
+        renderCombo(input, panel, items[mapKey], '');
+      }
+      // Nilai ketikan bebas: biarkan apa adanya (edit teks normal).
     });
     input.addEventListener('input', function (ev) {
       if (input.disabled || !ev.isTrusted) { return; } // event sintetis: jangan buka panel
