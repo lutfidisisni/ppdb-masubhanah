@@ -5,7 +5,7 @@
  * Semua output di-escape.
  */
 require __DIR__ . '/auth.php';
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $pesan = '';
@@ -36,6 +36,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Aksi gagal. Periksa database.';
         }
     }
+}
+
+if (isset($_GET['disimpan']) && $_GET['disimpan'] === '1' && $pesan === '') {
+    $pesan = 'Data pendaftar berhasil diperbarui.';
 }
 
 try {
@@ -179,6 +183,7 @@ function show($v): string
       <hr>
       <p>
         <a class="btn" href="cetak-formulir.php?id=<?php echo (int) $r['id']; ?>" target="_blank"><i class="fa-solid fa-print"></i> Cetak Formulir</a>
+        <a class="btn btn-outline" href="edit.php?id=<?php echo (int) $r['id']; ?>"><i class="fa-solid fa-pen-to-square"></i> Edit Data</a>
       </p>
       <form method="post" action="detail.php?id=<?php echo (int) $r['id']; ?>" class="toolbar" onsubmit="return confirm('Ubah status pendaftar ini?');">
         <?php echo csrf_field(); ?>

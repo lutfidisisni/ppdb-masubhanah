@@ -12,7 +12,7 @@
  * tidak rusak.
  */
 require __DIR__ . '/auth.php';
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../lib/xlsx.php';
 
 $mode = isset($_GET['mode']) ? (string) $_GET['mode'] : 'laporan';

@@ -1,0 +1,786 @@
+<?php
+/**
+ * PPDB MA Subhanah Subah — Admin: Edit Data Pendaftar
+ * Formulir yang sama seperti pendaftaran (7 langkah, wilayah emsifa v2,
+ * validasi server yang sama), terisi data pendaftar yang dipilih.
+ * Nomor pendaftaran TIDAK bisa diubah. NIK harus unik kecuali untuk
+ * pendaftar ini sendiri. Di balik login (auth.php) + CSRF.
+ */
+require __DIR__ . '/auth.php';
+require_once __DIR__ . '/../config.php';
+
+$nav_active = 'laporan';
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+$pendidikan_list = ['SD/MI Sederajat','SLTP Sederajat','SLTA Sederajat','D1','D2','D3','S1/D4','S2','S3','Tidak Sekolah','Belum Sekolah'];
+$pekerjaan_list  = ['Tidak Bekerja','Pensiunan','PNS','TNI/Polisi','Guru/Dosen','Pegawai Swasta',
+    'Wiraswasta','Pedagang','Petani/Peternak','Buruh','Nelayan','Sopir','Karyawan BUMN/BUMD',
+    'Tenaga Kesehatan','Pegawai Honorer','Ibu Rumah Tangga','Pelajar/Mahasiswa','Lainnya'];
+$tinggal_list    = ['Bersama Orang tua','Bersama Wali','Bersama Kakak','Tinggal Sendiri','Lainnya'];
+
+$errors  = [];
+$old     = [];
+$r       = false;
+$error   = '';
+
+/** Normalisasi nomor HP: buang spasi/strip/titik, +62 -> 0. */
+function norm_hp($v): string
+{
+    $v = preg_replace('/[^0-9+]/', '', (string) $v);
+    if (strpos($v, '+62') === 0) {
+        $v = '0' . substr($v, 3);
+    } elseif (strpos($v, '62') === 0 && strlen($v) > 10) {
+        $v = '0' . substr($v, 2);
+    }
+    return $v;
+}
+
+/** Validasi nomor HP: 10–15 digit angka. */
+function hp_valid($v): bool
+{
+    return $v !== '' && ctype_digit($v) && strlen($v) >= 10 && strlen($v) <= 15;
+}
+
+/** Parse tanggal format HH/BB/TTTT -> YYYY-MM-DD, false bila tidak valid. */
+function parse_tgl_id($s)
+{
+    if (!preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', trim((string) $s), $m)) {
+        return false;
+    }
+    $d = (int) $m[1];
+    $mo = (int) $m[2];
+    $y = (int) $m[3];
+    if (!checkdate($mo, $d, $y)) {
+        return false;
+    }
+    return sprintf('%04d-%02d-%02d', $y, $mo, $d);
+}
+
+/** Susun alamat lengkap dari komponen alamat siswa. */
+function alamat_lengkap(array $d): string
+{
+    $parts = [];
+    if ($d['dukuh_jalan'] !== '') {
+        $parts[] = $d['dukuh_jalan'];
+    }
+    $parts[] = 'RT ' . $d['rt'] . '/RW ' . $d['rw'];
+    if ($d['desa'] !== '') {
+        $parts[] = $d['desa'];
+    }
+    if ($d['kecamatan'] !== '') {
+        $parts[] = 'Kec. ' . $d['kecamatan'];
+    }
+    if ($d['kabupaten'] !== '') {
+        $parts[] = $d['kabupaten'];
+    }
+    if ($d['provinsi'] !== '') {
+        $parts[] = $d['provinsi'];
+    }
+    return implode(', ', $parts);
+}
+
+// --- Muat data pendaftar ---
+if ($id > 0) {
+    try {
+        $stmt = db()->prepare('SELECT * FROM pendaftar WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $id]);
+        $r = $stmt->fetch();
+    } catch (PDOException $ex) {
+        $r = false;
+        $error = 'Tidak dapat membaca data. Periksa config.php.';
+    }
+}
+if ($r === false && $error === '') {
+    $error = 'Pendaftar tidak ditemukan.';
+}
+
+// Nilai awal form = data tersimpan (tanggal lahir diubah ke HH/BB/TTTT).
+if ($r !== false) {
+    $fields_awal = ['jalur','jenis_prestasi','nama_lomba','peminatan',
+        'nama_lengkap','nik','jenis_kelamin','tempat_lahir','no_hp_siswa',
+        'tinggal_bersama','dukuh_jalan','provinsi','kabupaten','kecamatan','desa','rt','rw',
+        'nama_ayah','pendidikan_ayah','pekerjaan_ayah','nama_ibu','pendidikan_ibu','pekerjaan_ibu',
+        'alamat_ortu','no_hp_ayah','no_hp_ibu','saudara_kandung',
+        'nama_wali','hubungan_wali','pendidikan_wali','pekerjaan_wali','alamat_wali','no_hp_wali',
+        'asal_sekolah','alamat_sekolah','nisn','motivasi'];
+    foreach ($fields_awal as $f) {
+        $old[$f] = isset($r[$f]) && $r[$f] !== null ? (string) $r[$f] : '';
+    }
+    $old['tanggal_lahir'] = $r['tanggal_lahir'] !== '' && $r['tanggal_lahir'] !== null
+        ? date('d/m/Y', strtotime($r['tanggal_lahir'])) : '';
+    $alamat_siswa_tersimpan = alamat_lengkap($old);
+    $old['_ortu_sama'] = ($old['alamat_ortu'] !== '' && $old['alamat_ortu'] === $alamat_siswa_tersimpan);
+    $old['_wali_sama'] = ($old['alamat_wali'] !== '' && $old['alamat_wali'] === $alamat_siswa_tersimpan);
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $r !== false) {
+    if (!csrf_check(isset($_POST['csrf_token']) ? $_POST['csrf_token'] : '')) {
+        $errors['_csrf'] = 'Sesi formulir tidak valid. Muat ulang halaman lalu isi kembali.';
+    }
+
+    $fields = ['jalur','jenis_prestasi','nama_lomba','peminatan',
+        'nama_lengkap','nik','jenis_kelamin','tempat_lahir','tanggal_lahir','no_hp_siswa',
+        'tinggal_bersama','dukuh_jalan','provinsi','kabupaten','kecamatan','desa','rt','rw',
+        'nama_ayah','pendidikan_ayah','pekerjaan_ayah','nama_ibu','pendidikan_ibu','pekerjaan_ibu',
+        'alamat_ortu','no_hp_ayah','no_hp_ibu','saudara_kandung',
+        'nama_wali','hubungan_wali','pendidikan_wali','pekerjaan_wali','alamat_wali','no_hp_wali',
+        'asal_sekolah','alamat_sekolah','nisn','motivasi'];
+    foreach ($fields as $f) {
+        $old[$f] = isset($_POST[$f]) ? trim((string) $_POST[$f]) : '';
+    }
+    $old['no_hp_siswa'] = norm_hp($old['no_hp_siswa']);
+    $old['no_hp_ayah']  = norm_hp($old['no_hp_ayah']);
+    $old['no_hp_ibu']   = norm_hp($old['no_hp_ibu']);
+    $old['no_hp_wali']  = norm_hp($old['no_hp_wali']);
+    $ortu_sama = isset($_POST['alamat_ortu_sama']) && $_POST['alamat_ortu_sama'] === '1';
+    $wali_sama = isset($_POST['alamat_wali_sama']) && $_POST['alamat_wali_sama'] === '1';
+    $old['_ortu_sama'] = $ortu_sama;
+    $old['_wali_sama'] = $wali_sama;
+    $pakai_wali = in_array($old['tinggal_bersama'], ['Bersama Wali', 'Lainnya'], true);
+
+    // --- 1. Informasi pendaftaran ---
+    if (!in_array($old['jalur'], ['Reguler', 'Prestasi', 'Afirmasi'], true)) {
+        $errors['jalur'] = 'Jalur pendaftaran wajib dipilih.';
+    }
+    if ($old['jalur'] === 'Prestasi') {
+        if (!in_array($old['jenis_prestasi'], ['Akademik', 'Non Akademik'], true)) {
+            $errors['jenis_prestasi'] = 'Jenis prestasi wajib dipilih untuk jalur Prestasi.';
+        }
+        if ($old['nama_lomba'] === '') {
+            $errors['nama_lomba'] = 'Nama lomba/event & tingkat wajib diisi untuk jalur Prestasi.';
+        }
+    }
+    if (!in_array($old['peminatan'], ['MIPA', 'IPS'], true)) {
+        $errors['peminatan'] = 'Program peminatan wajib dipilih.';
+    }
+
+    // --- 2. Data diri ---
+    if ($old['nama_lengkap'] === '') {
+        $errors['nama_lengkap'] = 'Nama lengkap wajib diisi.';
+    }
+    if ($old['nik'] === '') {
+        $errors['nik'] = 'NIK wajib diisi.';
+    } elseif (!preg_match('/^[0-9]{16}$/', $old['nik'])) {
+        $errors['nik'] = 'NIK harus tepat 16 digit angka.';
+    }
+    if (!in_array($old['jenis_kelamin'], ['L', 'P'], true)) {
+        $errors['jenis_kelamin'] = 'Jenis kelamin wajib dipilih.';
+    }
+    if ($old['tempat_lahir'] === '') {
+        $errors['tempat_lahir'] = 'Tempat lahir wajib diisi.';
+    }
+    $tgl_db = false;
+    if ($old['tanggal_lahir'] === '') {
+        $errors['tanggal_lahir'] = 'Tanggal lahir wajib diisi.';
+    } else {
+        $tgl_db = parse_tgl_id($old['tanggal_lahir']);
+        if ($tgl_db === false || $tgl_db > date('Y-m-d') || (int) substr($tgl_db, 0, 4) < 1995) {
+            $errors['tanggal_lahir'] = 'Tanggal lahir tidak valid. Gunakan format HH/BB/TTTT, contoh: 01/01/2010.';
+        }
+    }
+    if (!hp_valid($old['no_hp_siswa'])) {
+        $errors['no_hp_siswa'] = 'Nomor HP siswa wajib diisi, 10–15 digit angka (contoh: 081234567890).';
+    }
+
+    // --- 3. Alamat siswa ---
+    if (!in_array($old['tinggal_bersama'], $tinggal_list, true)) {
+        $errors['tinggal_bersama'] = 'Tinggal bersama wajib dipilih.';
+    }
+    if ($old['dukuh_jalan'] === '') {
+        $errors['dukuh_jalan'] = 'Dukuh/jalan wajib diisi.';
+    }
+    foreach (['provinsi' => 'Provinsi', 'kabupaten' => 'Kabupaten/kota', 'kecamatan' => 'Kecamatan', 'desa' => 'Desa/kelurahan'] as $f => $label) {
+        if ($old[$f] === '') {
+            $errors[$f] = $label . ' wajib diisi.';
+        }
+    }
+    if ($old['rt'] === '' || !ctype_digit($old['rt'])) {
+        $errors['rt'] = 'RT wajib diisi angka.';
+    }
+    if ($old['rw'] === '' || !ctype_digit($old['rw'])) {
+        $errors['rw'] = 'RW wajib diisi angka.';
+    }
+    $alamat_siswa = alamat_lengkap($old);
+
+    // --- 4. Data orang tua ---
+    if ($old['nama_ayah'] === '') {
+        $errors['nama_ayah'] = 'Nama ayah wajib diisi.';
+    }
+    if (!in_array($old['pendidikan_ayah'], $pendidikan_list, true)) {
+        $errors['pendidikan_ayah'] = 'Pendidikan terakhir ayah wajib dipilih.';
+    }
+    if (!in_array($old['pekerjaan_ayah'], $pekerjaan_list, true)) {
+        $errors['pekerjaan_ayah'] = 'Pekerjaan ayah wajib dipilih.';
+    }
+    if ($old['nama_ibu'] === '') {
+        $errors['nama_ibu'] = 'Nama ibu wajib diisi.';
+    }
+    if (!in_array($old['pendidikan_ibu'], $pendidikan_list, true)) {
+        $errors['pendidikan_ibu'] = 'Pendidikan terakhir ibu wajib dipilih.';
+    }
+    if (!in_array($old['pekerjaan_ibu'], $pekerjaan_list, true)) {
+        $errors['pekerjaan_ibu'] = 'Pekerjaan ibu wajib dipilih.';
+    }
+    if ($ortu_sama) {
+        $old['alamat_ortu'] = $alamat_siswa;
+    } elseif ($old['alamat_ortu'] === '') {
+        $errors['alamat_ortu'] = 'Alamat orang tua wajib diisi.';
+    }
+    if ($old['no_hp_ayah'] === '' && $old['no_hp_ibu'] === '') {
+        $errors['no_hp_ayah'] = 'Nomor HP ayah atau ibu wajib diisi salah satu.';
+        $errors['no_hp_ibu'] = 'Nomor HP ayah atau ibu wajib diisi salah satu.';
+    } else {
+        if ($old['no_hp_ayah'] !== '' && !hp_valid($old['no_hp_ayah'])) {
+            $errors['no_hp_ayah'] = 'Nomor HP ayah harus 10–15 digit angka.';
+        }
+        if ($old['no_hp_ibu'] !== '' && !hp_valid($old['no_hp_ibu'])) {
+            $errors['no_hp_ibu'] = 'Nomor HP ibu harus 10–15 digit angka.';
+        }
+    }
+    if (!in_array($old['saudara_kandung'], ['Punya', 'Tidak Punya'], true)) {
+        $errors['saudara_kandung'] = 'Jawaban saudara kandung wajib dipilih.';
+    }
+
+    // --- 5. Data wali (hanya bila tinggal bersama wali / lainnya) ---
+    if ($pakai_wali) {
+        if ($old['nama_wali'] === '') {
+            $errors['nama_wali'] = 'Nama wali wajib diisi.';
+        }
+        if (!in_array($old['pendidikan_wali'], $pendidikan_list, true)) {
+            $errors['pendidikan_wali'] = 'Pendidikan terakhir wali wajib dipilih.';
+        }
+        if ($old['pekerjaan_wali'] !== '' && !in_array($old['pekerjaan_wali'], $pekerjaan_list, true)) {
+            $errors['pekerjaan_wali'] = 'Pekerjaan wali tidak valid.';
+        }
+        if ($wali_sama) {
+            $old['alamat_wali'] = $alamat_siswa;
+        }
+        if ($old['no_hp_wali'] !== '' && !hp_valid($old['no_hp_wali'])) {
+            $errors['no_hp_wali'] = 'Nomor HP wali harus 10–15 digit angka.';
+        }
+    }
+
+    // --- 6. Data sekolah asal ---
+    if ($old['asal_sekolah'] === '') {
+        $errors['asal_sekolah'] = 'Nama SMP/MTs asal wajib diisi.';
+    }
+    if ($old['alamat_sekolah'] === '') {
+        $errors['alamat_sekolah'] = 'Alamat sekolah asal wajib diisi.';
+    }
+    if ($old['nisn'] !== '' && !preg_match('/^[0-9]{10}$/', $old['nisn'])) {
+        $errors['nisn'] = 'NISN harus 10 digit angka (kosongkan bila tidak ada).';
+    }
+    if ($old['motivasi'] === '') {
+        $errors['motivasi'] = 'Motivasi mendaftar wajib diisi.';
+    }
+
+    // --- Cek NIK unik, kecuali untuk pendaftar ini sendiri ---
+    if (!isset($errors['nik'])) {
+        try {
+            $cek = db()->prepare('SELECT COUNT(*) FROM pendaftar WHERE nik = :nik AND id <> :id');
+            $cek->execute([':nik' => $old['nik'], ':id' => $id]);
+            if ((int) $cek->fetchColumn() > 0) {
+                $errors['nik'] = 'NIK ini sudah dipakai pendaftar lain.';
+            }
+        } catch (PDOException $ex) {
+            $errors['_db'] = 'Tidak dapat terhubung ke database. Periksa config.php.';
+        }
+    }
+
+    // --- Simpan (UPDATE; nomor pendaftaran & tanggal daftar tidak berubah) ---
+    if (empty($errors)) {
+        try {
+            $stmt = db()->prepare(
+                'UPDATE pendaftar SET
+                  jalur = :jalur, jenis_prestasi = :jenis_prestasi, nama_lomba = :nama_lomba, peminatan = :peminatan,
+                  nama_lengkap = :nama_lengkap, nik = :nik, jenis_kelamin = :jenis_kelamin,
+                  tempat_lahir = :tempat_lahir, tanggal_lahir = :tanggal_lahir, no_hp_siswa = :no_hp_siswa,
+                  tinggal_bersama = :tinggal_bersama, dukuh_jalan = :dukuh_jalan, provinsi = :provinsi,
+                  kabupaten = :kabupaten, kecamatan = :kecamatan, desa = :desa, rt = :rt, rw = :rw,
+                  alamat_lengkap = :alamat_lengkap,
+                  nama_ayah = :nama_ayah, pendidikan_ayah = :pendidikan_ayah, pekerjaan_ayah = :pekerjaan_ayah,
+                  nama_ibu = :nama_ibu, pendidikan_ibu = :pendidikan_ibu, pekerjaan_ibu = :pekerjaan_ibu,
+                  alamat_ortu = :alamat_ortu, no_hp_ayah = :no_hp_ayah, no_hp_ibu = :no_hp_ibu,
+                  saudara_kandung = :saudara_kandung,
+                  nama_wali = :nama_wali, hubungan_wali = :hubungan_wali, pendidikan_wali = :pendidikan_wali,
+                  pekerjaan_wali = :pekerjaan_wali, alamat_wali = :alamat_wali, no_hp_wali = :no_hp_wali,
+                  asal_sekolah = :asal_sekolah, alamat_sekolah = :alamat_sekolah, nisn = :nisn, motivasi = :motivasi
+                 WHERE id = :id'
+            );
+            $stmt->execute([
+                ':jalur'           => $old['jalur'],
+                ':jenis_prestasi'  => $old['jalur'] === 'Prestasi' ? $old['jenis_prestasi'] : null,
+                ':nama_lomba'      => $old['jalur'] === 'Prestasi' ? $old['nama_lomba'] : null,
+                ':peminatan'       => $old['peminatan'],
+                ':nama_lengkap'    => $old['nama_lengkap'],
+                ':nik'             => $old['nik'],
+                ':jenis_kelamin'   => $old['jenis_kelamin'],
+                ':tempat_lahir'    => $old['tempat_lahir'],
+                ':tanggal_lahir'   => $tgl_db,
+                ':no_hp_siswa'     => $old['no_hp_siswa'],
+                ':tinggal_bersama' => $old['tinggal_bersama'],
+                ':dukuh_jalan'     => $old['dukuh_jalan'],
+                ':provinsi'        => $old['provinsi'],
+                ':kabupaten'       => $old['kabupaten'],
+                ':kecamatan'       => $old['kecamatan'],
+                ':desa'            => $old['desa'],
+                ':rt'              => $old['rt'],
+                ':rw'              => $old['rw'],
+                ':alamat_lengkap'  => $alamat_siswa,
+                ':nama_ayah'       => $old['nama_ayah'],
+                ':pendidikan_ayah' => $old['pendidikan_ayah'],
+                ':pekerjaan_ayah'  => $old['pekerjaan_ayah'],
+                ':nama_ibu'        => $old['nama_ibu'],
+                ':pendidikan_ibu'  => $old['pendidikan_ibu'],
+                ':pekerjaan_ibu'   => $old['pekerjaan_ibu'],
+                ':alamat_ortu'     => $old['alamat_ortu'],
+                ':no_hp_ayah'      => $old['no_hp_ayah'] !== '' ? $old['no_hp_ayah'] : null,
+                ':no_hp_ibu'       => $old['no_hp_ibu'] !== '' ? $old['no_hp_ibu'] : null,
+                ':saudara_kandung' => $old['saudara_kandung'],
+                ':nama_wali'       => $pakai_wali && $old['nama_wali'] !== '' ? $old['nama_wali'] : null,
+                ':hubungan_wali'   => $pakai_wali && $old['hubungan_wali'] !== '' ? $old['hubungan_wali'] : null,
+                ':pendidikan_wali' => $pakai_wali ? $old['pendidikan_wali'] : null,
+                ':pekerjaan_wali'  => $pakai_wali && $old['pekerjaan_wali'] !== '' ? $old['pekerjaan_wali'] : null,
+                ':alamat_wali'     => $pakai_wali ? $old['alamat_wali'] : null,
+                ':no_hp_wali'      => $pakai_wali && $old['no_hp_wali'] !== '' ? $old['no_hp_wali'] : null,
+                ':asal_sekolah'    => $old['asal_sekolah'],
+                ':alamat_sekolah'  => $old['alamat_sekolah'],
+                ':nisn'            => $old['nisn'] !== '' ? $old['nisn'] : null,
+                ':motivasi'        => $old['motivasi'],
+                ':id'              => $id,
+            ]);
+            log_admin('Ubah Data Pendaftar', $r['no_pendaftaran'] . ' — ' . $old['nama_lengkap'] . '.');
+            header('Location: detail.php?id=' . $id . '&disimpan=1');
+            exit;
+        } catch (PDOException $ex) {
+            if ($ex->getCode() === '23000') {
+                $errors['nik'] = 'NIK ini sudah dipakai pendaftar lain.';
+            } else {
+                $errors['_db'] = 'Perubahan gagal disimpan. Silakan coba lagi atau hubungi panitia.';
+            }
+        }
+    }
+}
+
+/** Helper: nilai lama untuk sticky form. */
+function old($k): string
+{
+    global $old;
+    return isset($old[$k]) ? e($old[$k]) : '';
+}
+/** Helper: pesan error per field. */
+function err($k): string
+{
+    global $errors;
+    return isset($errors[$k]) ? '<div class="err">' . e($errors[$k]) . '</div>' : '';
+}
+/** Helper: class invalid untuk field. */
+function inv($k): string
+{
+    global $errors;
+    return isset($errors[$k]) ? ' invalid' : '';
+}
+/** Helper: selected untuk <option>. */
+function sel($k, $v): string
+{
+    global $old;
+    return (isset($old[$k]) && $old[$k] === $v) ? ' selected' : '';
+}
+/** Helper: checked untuk radio/checkbox. */
+function chk($k, $v): string
+{
+    global $old;
+    return (isset($old[$k]) && $old[$k] === $v) ? ' checked' : '';
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Data Pendaftar — Admin PPDB MA Subhanah Subah</title>
+<link rel="stylesheet" href="../assets/style.css?v=20261206d">
+<link rel="stylesheet" href="../assets/fontawesome/css/all.min.css?v=20261206d">
+</head>
+<body>
+
+<?php include __DIR__ . '/nav.php'; ?>
+
+<main class="section">
+  <div class="container">
+    <?php echo judul_halaman('fa-pen-to-square', 'Edit Data Pendaftar', 'Ubah data pendaftar. Nomor pendaftaran tidak bisa diubah.', [['Dashboard', 'index.php'], ['Laporan Pendaftaran', 'laporan.php'], ['Edit Data', null]]); ?>
+
+    <?php if ($error !== ''): ?>
+    <div class="alert alert-error"><?php echo e($error); ?></div>
+    <?php endif; ?>
+
+    <?php if ($r !== false): ?>
+    <p class="mb-3"><strong>Nomor Pendaftaran:</strong> <?php echo e($r['no_pendaftaran']); ?> &middot; <strong>Terdaftar:</strong> <?php echo e(date('d/m/Y H:i', strtotime($r['created_at']))); ?> &middot; <strong>Status:</strong> <?php echo e($r['status']); ?></p>
+
+    <?php if (!empty($errors)): ?>
+    <div class="alert alert-error">
+      <strong>Mohon periksa kembali isian Anda:</strong>
+      <ul>
+        <?php foreach ($errors as $msg): ?>
+        <li><?php echo e($msg); ?></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+    <?php endif; ?>
+
+    <div class="mx-auto max-w-[780px]">
+      <ol class="steps" id="step-indicator">
+        <li data-step="1" class="active"><span class="s-num">1</span><span class="s-label hidden sm:inline">Pendaftaran</span></li>
+        <li data-step="2"><span class="s-num">2</span><span class="s-label hidden sm:inline">Data Diri</span></li>
+        <li data-step="3"><span class="s-num">3</span><span class="s-label hidden sm:inline">Alamat</span></li>
+        <li data-step="4"><span class="s-num">4</span><span class="s-label hidden sm:inline">Orang Tua</span></li>
+        <li data-step="5" id="ind-wali"><span class="s-num">5</span><span class="s-label hidden sm:inline">Wali</span></li>
+        <li data-step="6"><span class="s-num">6</span><span class="s-label hidden sm:inline">Sekolah Asal</span></li>
+        <li data-step="7"><span class="s-num">7</span><span class="s-label hidden sm:inline">Konfirmasi</span></li>
+      </ol>
+
+      <form method="post" action="edit.php?id=<?php echo (int) $id; ?>" id="form-ppdb" data-nik-kecuali="<?php echo (int) $id; ?>" data-cek-nik-url="../cek-nik.php" novalidate>
+        <?php echo csrf_field(); ?>
+
+        <!-- LANGKAH 1: INFORMASI PENDAFTARAN -->
+        <fieldset class="form-step active" data-step="1">
+          <legend>Langkah 1 — Informasi Pendaftaran</legend>
+          <div class="field<?php echo inv('jalur'); ?>">
+            <label for="jalur">Jalur Pendaftaran <span class="req">*</span></label>
+            <select id="jalur" name="jalur" required>
+              <option value="">-- Pilih --</option>
+              <option value="Reguler"<?php echo sel('jalur', 'Reguler'); ?>>Reguler</option>
+              <option value="Prestasi"<?php echo sel('jalur', 'Prestasi'); ?>>Prestasi</option>
+              <option value="Afirmasi"<?php echo sel('jalur', 'Afirmasi'); ?>>Afirmasi</option>
+            </select>
+            <?php echo err('jalur'); ?>
+          </div>
+          <div id="wrap-prestasi" style="display:<?php echo (isset($old['jalur']) && $old['jalur'] === 'Prestasi') ? 'block' : 'none'; ?>;">
+            <div class="field<?php echo inv('jenis_prestasi'); ?>">
+              <label for="jenis_prestasi">Jenis Prestasi <span class="req">*</span></label>
+              <select id="jenis_prestasi" name="jenis_prestasi">
+                <option value="">-- Pilih --</option>
+                <option value="Akademik"<?php echo sel('jenis_prestasi', 'Akademik'); ?>>Akademik</option>
+                <option value="Non Akademik"<?php echo sel('jenis_prestasi', 'Non Akademik'); ?>>Non Akademik</option>
+              </select>
+              <?php echo err('jenis_prestasi'); ?>
+            </div>
+            <div class="field<?php echo inv('nama_lomba'); ?>">
+              <label for="nama_lomba">Nama Lomba/Event &amp; Tingkat <span class="req">*</span></label>
+              <input type="text" id="nama_lomba" name="nama_lomba" maxlength="150" class="input" value="<?php echo old('nama_lomba'); ?>" placeholder="Contoh: Olimpiade Matematika — Tingkat Kabupaten">
+              <?php echo err('nama_lomba'); ?>
+            </div>
+          </div>
+          <div class="field<?php echo inv('peminatan'); ?>">
+            <label for="peminatan">Program Peminatan <span class="req">*</span></label>
+            <select id="peminatan" name="peminatan" required>
+              <option value="">-- Pilih --</option>
+              <option value="MIPA"<?php echo sel('peminatan', 'MIPA'); ?>>MIPA</option>
+              <option value="IPS"<?php echo sel('peminatan', 'IPS'); ?>>IPS</option>
+            </select>
+            <?php echo err('peminatan'); ?>
+          </div>
+        </fieldset>
+
+        <!-- LANGKAH 2: DATA DIRI -->
+        <fieldset class="form-step" data-step="2">
+          <legend>Langkah 2 — Data Diri Siswa</legend>
+          <div class="field<?php echo inv('nama_lengkap'); ?>">
+            <label for="nama_lengkap">Nama Lengkap sesuai Ijazah <span class="req">*</span></label>
+            <input type="text" id="nama_lengkap" name="nama_lengkap" maxlength="100" required class="input" value="<?php echo old('nama_lengkap'); ?>">
+            <?php echo err('nama_lengkap'); ?>
+          </div>
+          <div class="field<?php echo inv('nik'); ?>">
+            <label for="nik">NIK <span class="req">*</span></label>
+            <input type="text" id="nik" name="nik" maxlength="16" inputmode="numeric" required class="input" value="<?php echo old('nik'); ?>" placeholder="16 digit angka sesuai KK">
+            <div class="hint" id="nik-hint">NIK harus tepat 16 digit angka dan belum dipakai pendaftar lain.</div>
+            <?php echo err('nik'); ?>
+          </div>
+          <div class="field-row">
+            <div class="field<?php echo inv('jenis_kelamin'); ?>">
+              <label for="jenis_kelamin">Jenis Kelamin <span class="req">*</span></label>
+              <select id="jenis_kelamin" name="jenis_kelamin" required>
+                <option value="L"<?php echo (!isset($old['jenis_kelamin']) || $old['jenis_kelamin'] === 'L') ? ' selected' : ''; ?>>Laki-laki</option>
+                <option value="P"<?php echo sel('jenis_kelamin', 'P'); ?>>Perempuan</option>
+              </select>
+              <?php echo err('jenis_kelamin'); ?>
+            </div>
+            <div class="field<?php echo inv('tempat_lahir'); ?>">
+              <label for="tempat_lahir">Tempat Lahir <span class="req">*</span></label>
+              <input type="text" id="tempat_lahir" name="tempat_lahir" maxlength="60" required class="input" value="<?php echo old('tempat_lahir'); ?>">
+              <?php echo err('tempat_lahir'); ?>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field<?php echo inv('tanggal_lahir'); ?>">
+              <label for="tanggal_lahir">Tanggal Lahir <span class="req">*</span></label>
+              <input type="text" id="tanggal_lahir" name="tanggal_lahir" maxlength="10" inputmode="numeric" required class="input" value="<?php echo old('tanggal_lahir'); ?>" placeholder="HH/BB/TTTT — contoh: 01/01/2010">
+              <div class="hint">Ketik angka saja, garis miring (/) terisi otomatis. Contoh: 01/01/2010.</div>
+              <?php echo err('tanggal_lahir'); ?>
+            </div>
+            <div class="field">
+              <label for="ttl_otomatis">Tempat, Tanggal Lahir</label>
+              <input type="text" id="ttl_otomatis" readonly class="input" value="">
+              <div class="hint">Terisi otomatis dari tempat &amp; tanggal lahir.</div>
+            </div>
+          </div>
+          <div class="field<?php echo inv('no_hp_siswa'); ?>">
+            <label for="no_hp_siswa">Nomor HP Siswa <span class="req">*</span></label>
+            <input type="tel" id="no_hp_siswa" name="no_hp_siswa" maxlength="15" inputmode="tel" required class="input" value="<?php echo old('no_hp_siswa'); ?>" placeholder="Contoh: 081234567890">
+            <?php echo err('no_hp_siswa'); ?>
+          </div>
+        </fieldset>
+
+        <!-- LANGKAH 3: ALAMAT -->
+        <fieldset class="form-step" data-step="3">
+          <legend>Langkah 3 — Alamat Siswa</legend>
+          <div class="field<?php echo inv('tinggal_bersama'); ?>">
+            <label for="tinggal_bersama">Tinggal Bersama <span class="req">*</span></label>
+            <select id="tinggal_bersama" name="tinggal_bersama" required>
+              <?php foreach ($tinggal_list as $t): ?>
+              <option value="<?php echo e($t); ?>"<?php echo sel('tinggal_bersama', $t); ?>><?php echo e($t); ?></option>
+              <?php endforeach; ?>
+            </select>
+            <?php echo err('tinggal_bersama'); ?>
+          </div>
+          <div class="field<?php echo inv('dukuh_jalan'); ?>">
+            <label for="dukuh_jalan">Dukuh/Jalan <span class="req">*</span></label>
+            <input type="text" id="dukuh_jalan" name="dukuh_jalan" maxlength="150" required class="input" value="<?php echo old('dukuh_jalan'); ?>" placeholder="Contoh: Dukuh Kauman / Jl. Delima No. 1">
+            <?php echo err('dukuh_jalan'); ?>
+          </div>
+          <div class="field<?php echo inv('provinsi'); ?>">
+            <label for="provinsi">Provinsi <span class="req">*</span></label>
+            <input type="text" id="provinsi" name="provinsi" required class="input" value="<?php echo old('provinsi'); ?>" placeholder="Ketik untuk mencari provinsi…" autocomplete="off">
+            <div class="combo-list" id="list-provinsi" role="listbox" hidden></div>
+            <?php echo err('provinsi'); ?>
+          </div>
+          <div class="field<?php echo inv('kabupaten'); ?>">
+            <label for="kabupaten">Kabupaten/Kota <span class="req">*</span></label>
+            <input type="text" id="kabupaten" name="kabupaten" required class="input" value="<?php echo old('kabupaten'); ?>" placeholder="Pilih provinsi dulu…" autocomplete="off">
+            <div class="combo-list" id="list-kabupaten" role="listbox" hidden></div>
+            <?php echo err('kabupaten'); ?>
+          </div>
+          <div class="field<?php echo inv('kecamatan'); ?>">
+            <label for="kecamatan">Kecamatan <span class="req">*</span></label>
+            <input type="text" id="kecamatan" name="kecamatan" required class="input" value="<?php echo old('kecamatan'); ?>" placeholder="Pilih kabupaten/kota dulu…" autocomplete="off">
+            <div class="combo-list" id="list-kecamatan" role="listbox" hidden></div>
+            <?php echo err('kecamatan'); ?>
+          </div>
+          <div class="field<?php echo inv('desa'); ?>">
+            <label for="desa">Desa/Kelurahan <span class="req">*</span></label>
+            <input type="text" id="desa" name="desa" required class="input" value="<?php echo old('desa'); ?>" placeholder="Pilih kecamatan dulu… (boleh ketik nama baru bila tidak ada di daftar)" autocomplete="off">
+            <div class="combo-list" id="list-desa" role="listbox" hidden></div>
+            <?php echo err('desa'); ?>
+          </div>
+          <div class="field-row">
+            <div class="field<?php echo inv('rt'); ?>">
+              <label for="rt">RT <span class="req">*</span></label>
+              <input type="text" id="rt" name="rt" maxlength="5" inputmode="numeric" required class="input" value="<?php echo old('rt'); ?>" placeholder="Contoh: 001">
+              <?php echo err('rt'); ?>
+            </div>
+            <div class="field<?php echo inv('rw'); ?>">
+              <label for="rw">RW <span class="req">*</span></label>
+              <input type="text" id="rw" name="rw" maxlength="5" inputmode="numeric" required class="input" value="<?php echo old('rw'); ?>" placeholder="Contoh: 002">
+              <?php echo err('rw'); ?>
+            </div>
+          </div>
+          <div class="field">
+            <label for="alamat_lengkap_otomatis">Alamat Lengkap</label>
+            <input type="text" id="alamat_lengkap_otomatis" readonly class="input" value="">
+            <div class="hint">Terisi otomatis dari dukuh/jalan, desa, kecamatan, kabupaten, provinsi, RT/RW.</div>
+          </div>
+        </fieldset>
+
+        <!-- LANGKAH 4: DATA ORANG TUA -->
+        <fieldset class="form-step" data-step="4">
+          <legend>Langkah 4 — Data Orang Tua</legend>
+          <div class="field-row">
+            <div class="field<?php echo inv('nama_ayah'); ?>">
+              <label for="nama_ayah">Nama Ayah <span class="req">*</span></label>
+              <input type="text" id="nama_ayah" name="nama_ayah" maxlength="100" required class="input" value="<?php echo old('nama_ayah'); ?>">
+              <?php echo err('nama_ayah'); ?>
+            </div>
+            <div class="field<?php echo inv('pendidikan_ayah'); ?>">
+              <label for="pendidikan_ayah">Pendidikan Terakhir Ayah <span class="req">*</span></label>
+              <select id="pendidikan_ayah" name="pendidikan_ayah" required>
+                <option value="">-- Pilih --</option>
+                <?php foreach ($pendidikan_list as $p): ?>
+                <option value="<?php echo e($p); ?>"<?php echo sel('pendidikan_ayah', $p); ?>><?php echo e($p); ?></option>
+                <?php endforeach; ?>
+              </select>
+              <?php echo err('pendidikan_ayah'); ?>
+            </div>
+          </div>
+          <div class="field<?php echo inv('pekerjaan_ayah'); ?>">
+            <label for="pekerjaan_ayah">Pekerjaan Ayah <span class="req">*</span></label>
+            <select id="pekerjaan_ayah" name="pekerjaan_ayah" required>
+              <option value="">-- Pilih --</option>
+              <?php foreach ($pekerjaan_list as $p): ?>
+              <option value="<?php echo e($p); ?>"<?php echo sel('pekerjaan_ayah', $p); ?>><?php echo e($p); ?></option>
+              <?php endforeach; ?>
+            </select>
+            <?php echo err('pekerjaan_ayah'); ?>
+          </div>
+          <div class="field-row">
+            <div class="field<?php echo inv('nama_ibu'); ?>">
+              <label for="nama_ibu">Nama Ibu <span class="req">*</span></label>
+              <input type="text" id="nama_ibu" name="nama_ibu" maxlength="100" required class="input" value="<?php echo old('nama_ibu'); ?>">
+              <?php echo err('nama_ibu'); ?>
+            </div>
+            <div class="field<?php echo inv('pendidikan_ibu'); ?>">
+              <label for="pendidikan_ibu">Pendidikan Terakhir Ibu <span class="req">*</span></label>
+              <select id="pendidikan_ibu" name="pendidikan_ibu" required>
+                <option value="">-- Pilih --</option>
+                <?php foreach ($pendidikan_list as $p): ?>
+                <option value="<?php echo e($p); ?>"<?php echo sel('pendidikan_ibu', $p); ?>><?php echo e($p); ?></option>
+                <?php endforeach; ?>
+              </select>
+              <?php echo err('pendidikan_ibu'); ?>
+            </div>
+          </div>
+          <div class="field<?php echo inv('pekerjaan_ibu'); ?>">
+            <label for="pekerjaan_ibu">Pekerjaan Ibu <span class="req">*</span></label>
+            <select id="pekerjaan_ibu" name="pekerjaan_ibu" required>
+              <option value="">-- Pilih --</option>
+              <?php foreach ($pekerjaan_list as $p): ?>
+              <option value="<?php echo e($p); ?>"<?php echo sel('pekerjaan_ibu', $p); ?>><?php echo e($p); ?></option>
+              <?php endforeach; ?>
+            </select>
+            <?php echo err('pekerjaan_ibu'); ?>
+          </div>
+          <div class="field<?php echo inv('alamat_ortu'); ?>">
+            <label for="alamat_ortu">Alamat Orang Tua <span class="req">*</span></label>
+            <textarea id="alamat_ortu" name="alamat_ortu" rows="3" required class="input"><?php echo old('alamat_ortu'); ?></textarea>
+            <?php echo err('alamat_ortu'); ?>
+          </div>
+          <div class="field">
+            <label class="checkbox">
+              <input type="checkbox" id="alamat_ortu_sama" name="alamat_ortu_sama" value="1"<?php echo !empty($old['_ortu_sama']) ? ' checked' : ''; ?>>
+              <span>Alamat Orang Tua sama dengan alamat siswa</span>
+            </label>
+          </div>
+          <div class="field-row">
+            <div class="field<?php echo inv('no_hp_ayah'); ?>">
+              <label for="no_hp_ayah">Nomor HP Ayah</label>
+              <input type="tel" id="no_hp_ayah" name="no_hp_ayah" maxlength="15" inputmode="tel" class="input" value="<?php echo old('no_hp_ayah'); ?>" placeholder="Contoh: 081234567890">
+              <?php echo err('no_hp_ayah'); ?>
+            </div>
+            <div class="field<?php echo inv('no_hp_ibu'); ?>">
+              <label for="no_hp_ibu">Nomor HP Ibu</label>
+              <input type="tel" id="no_hp_ibu" name="no_hp_ibu" maxlength="15" inputmode="tel" class="input" value="<?php echo old('no_hp_ibu'); ?>" placeholder="Contoh: 081234567890">
+              <?php echo err('no_hp_ibu'); ?>
+            </div>
+          </div>
+          <div class="hint">Nomor HP ayah atau ibu wajib diisi salah satu (10–15 digit angka).</div>
+          <div class="field<?php echo inv('saudara_kandung'); ?>">
+            <label>Punya saudara kandung di MA Subhanah Subah? <span class="req">*</span></label>
+            <label class="checkbox"><input type="radio" name="saudara_kandung" value="Punya"<?php echo chk('saudara_kandung', 'Punya'); ?>> <span>Punya</span></label>
+            <label class="checkbox"><input type="radio" name="saudara_kandung" value="Tidak Punya"<?php echo (!isset($old['saudara_kandung']) || $old['saudara_kandung'] === 'Tidak Punya') ? ' checked' : ''; ?>> <span>Tidak Punya</span></label>
+            <?php echo err('saudara_kandung'); ?>
+          </div>
+        </fieldset>
+
+        <!-- LANGKAH 5: DATA WALI (hanya bila tinggal bersama wali / lainnya) -->
+        <fieldset class="form-step" data-step="5" id="step-wali">
+          <legend>Langkah 5 — Data Wali</legend>
+          <p class="mb-3 text-sm text-muted">Bagian ini muncul karena pilihan "Tinggal Bersama" adalah Bersama Wali / Lainnya.</p>
+          <div class="field-row">
+            <div class="field<?php echo inv('nama_wali'); ?>">
+              <label for="nama_wali">Nama Wali <span class="req">*</span></label>
+              <input type="text" id="nama_wali" name="nama_wali" maxlength="100" class="input" value="<?php echo old('nama_wali'); ?>">
+              <?php echo err('nama_wali'); ?>
+            </div>
+            <div class="field">
+              <label for="hubungan_wali">Hubungan dengan Wali</label>
+              <input type="text" id="hubungan_wali" name="hubungan_wali" maxlength="60" class="input" value="<?php echo old('hubungan_wali'); ?>" placeholder="Contoh: Paman, Kakek">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field<?php echo inv('pendidikan_wali'); ?>">
+              <label for="pendidikan_wali">Pendidikan Terakhir Wali <span class="req">*</span></label>
+              <select id="pendidikan_wali" name="pendidikan_wali">
+                <option value="">-- Pilih --</option>
+                <?php foreach ($pendidikan_list as $p): ?>
+                <option value="<?php echo e($p); ?>"<?php echo sel('pendidikan_wali', $p); ?>><?php echo e($p); ?></option>
+                <?php endforeach; ?>
+              </select>
+              <?php echo err('pendidikan_wali'); ?>
+            </div>
+            <div class="field<?php echo inv('pekerjaan_wali'); ?>">
+              <label for="pekerjaan_wali">Pekerjaan Wali</label>
+              <select id="pekerjaan_wali" name="pekerjaan_wali">
+                <option value="">-- Pilih --</option>
+                <?php foreach ($pekerjaan_list as $p): ?>
+                <option value="<?php echo e($p); ?>"<?php echo sel('pekerjaan_wali', $p); ?>><?php echo e($p); ?></option>
+                <?php endforeach; ?>
+              </select>
+              <?php echo err('pekerjaan_wali'); ?>
+            </div>
+          </div>
+          <div class="field">
+            <label for="alamat_wali">Alamat Wali</label>
+            <textarea id="alamat_wali" name="alamat_wali" rows="3" class="input"><?php echo old('alamat_wali'); ?></textarea>
+          </div>
+          <div class="field">
+            <label class="checkbox">
+              <input type="checkbox" id="alamat_wali_sama" name="alamat_wali_sama" value="1"<?php echo !empty($old['_wali_sama']) ? ' checked' : ''; ?>>
+              <span>Alamat Wali sama dengan alamat siswa</span>
+            </label>
+          </div>
+          <div class="field<?php echo inv('no_hp_wali'); ?>">
+            <label for="no_hp_wali">Nomor HP Wali</label>
+            <input type="tel" id="no_hp_wali" name="no_hp_wali" maxlength="15" inputmode="tel" class="input" value="<?php echo old('no_hp_wali'); ?>" placeholder="Contoh: 081234567890">
+            <?php echo err('no_hp_wali'); ?>
+          </div>
+        </fieldset>
+
+        <!-- LANGKAH 6: DATA SEKOLAH ASAL -->
+        <fieldset class="form-step" data-step="6">
+          <legend>Langkah 6 — Data Sekolah Asal</legend>
+          <div class="field<?php echo inv('asal_sekolah'); ?>">
+            <label for="asal_sekolah">Nama SMP/MTs Asal <span class="req">*</span></label>
+            <input type="text" id="asal_sekolah" name="asal_sekolah" maxlength="150" required class="input" value="<?php echo old('asal_sekolah'); ?>" placeholder="Ketik nama SMP/MTs asal..." autocomplete="off">
+            <?php echo err('asal_sekolah'); ?>
+          </div>
+          <div class="field<?php echo inv('alamat_sekolah'); ?>">
+            <label for="alamat_sekolah">Alamat Sekolah Asal <span class="req">*</span></label>
+            <textarea id="alamat_sekolah" name="alamat_sekolah" rows="3" required class="input"><?php echo old('alamat_sekolah'); ?></textarea>
+            <?php echo err('alamat_sekolah'); ?>
+          </div>
+          <div class="field<?php echo inv('nisn'); ?>">
+            <label for="nisn">NISN</label>
+            <input type="text" id="nisn" name="nisn" maxlength="10" inputmode="numeric" class="input" value="<?php echo old('nisn'); ?>">
+            <div class="hint">10 digit angka. Kosongkan bila tidak ada.</div>
+            <?php echo err('nisn'); ?>
+          </div>
+          <div class="field<?php echo inv('motivasi'); ?>">
+            <label for="motivasi">Motivasi Mendaftar <span class="req">*</span></label>
+            <textarea id="motivasi" name="motivasi" rows="4" required class="input" placeholder="Tuliskan alasan Anda memilih MA Subhanah Subah…"><?php echo old('motivasi'); ?></textarea>
+            <?php echo err('motivasi'); ?>
+          </div>
+        </fieldset>
+
+        <!-- LANGKAH 7: KONFIRMASI -->
+        <fieldset class="form-step" data-step="7">
+          <legend>Langkah 7 — Konfirmasi</legend>
+          <p class="mb-3">Periksa kembali seluruh data di bawah ini sebelum menyimpan. Bila ada yang
+            salah, kembali ke langkah sebelumnya untuk memperbaiki.</p>
+          <div id="ringkasan"></div>
+        </fieldset>
+
+        <div class="mt-7 flex items-center justify-between gap-2.5">
+          <a class="btn btn-outline" href="detail.php?id=<?php echo (int) $id; ?>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Batal</a>
+          <span></span>
+          <button type="button" class="btn btn-outline" id="btn-prev" style="display:none;"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Sebelumnya</button>
+          <button type="button" class="btn" id="btn-next">Selanjutnya <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          <button type="submit" class="btn btn-accent" id="btn-submit" style="display:none;"><i class="fa-solid fa-check" aria-hidden="true"></i> Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+    <?php endif; ?>
+  </div>
+</main>
+
+<script src="../assets/ppdb.js?v=20261206e"></script>
+</body>
+</html>

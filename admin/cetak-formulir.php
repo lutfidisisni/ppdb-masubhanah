@@ -9,7 +9,7 @@
  * Halaman ini otomatis memanggil window.print() saat dibuka.
  */
 require __DIR__ . '/auth.php';
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 

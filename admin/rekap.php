@@ -7,7 +7,7 @@
  * Setiap rekap bisa di-export Excel dan seluruh halaman bisa dicetak (F4).
  */
 require __DIR__ . '/auth.php';
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 
 $nav_active = 'rekap';
 $error = '';

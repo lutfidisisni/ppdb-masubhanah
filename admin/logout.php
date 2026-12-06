@@ -3,7 +3,7 @@
  * PPDB MA Subhanah Subah — Keluar dari admin
  */
 session_start();
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 
 if (!empty($_SESSION['admin_username'])) {
     log_admin('Logout', 'Logout.');

@@ -543,6 +543,10 @@
     var nik = $('nik');
     var hint = $('nik-hint');
     if (!nik || !hint) { return; }
+    // Edit mode (admin/edit.php): URL cek + id yang dikecualikan diambil dari
+    // atribut form; form publik tidak punya atribut itu -> perilaku lama.
+    var cekUrl = form.getAttribute('data-cek-nik-url') || 'cek-nik.php';
+    var kecuali = form.getAttribute('data-nik-kecuali') || '';
     nik.addEventListener('input', function () {
       clearTimeout(nikTimer);
       var v = nik.value.trim();
@@ -552,7 +556,7 @@
         return;
       }
       nikTimer = setTimeout(function () {
-        fetch('cek-nik.php?nik=' + encodeURIComponent(v))
+        fetch(cekUrl + '?nik=' + encodeURIComponent(v) + (kecuali !== '' ? '&kecuali=' + encodeURIComponent(kecuali) : ''))
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (data.exists) {

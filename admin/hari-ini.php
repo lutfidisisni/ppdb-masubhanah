@@ -5,7 +5,7 @@
  * lengkap dengan export Excel dan cetak (kertas F4).
  */
 require __DIR__ . '/auth.php';
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 
 $nav_active = 'hari-ini';
 
@@ -38,18 +38,17 @@ if (isset($pdo)) {
 }
 
 // Rekap jenis kelamin: hari ini dan kumulatif s.d. hari ini (untuk laporan WA).
+// DB menyimpan 'L'/'P' (bukan 'Laki-laki'/'Perempuan') — petakan di sini.
 $jk_hari_ini = ['Laki-laki' => 0, 'Perempuan' => 0];
 $jk_total = ['Laki-laki' => 0, 'Perempuan' => 0];
 if (isset($pdo)) {
     try {
         $q = $pdo->query('SELECT jenis_kelamin, COUNT(*) c FROM pendaftar WHERE DATE(created_at) = CURDATE() GROUP BY jenis_kelamin')->fetchAll(PDO::FETCH_KEY_PAIR);
-        foreach (['Laki-laki', 'Perempuan'] as $jk) {
-            $jk_hari_ini[$jk] = isset($q[$jk]) ? (int) $q[$jk] : 0;
-        }
+        $jk_hari_ini['Laki-laki'] = isset($q['L']) ? (int) $q['L'] : 0;
+        $jk_hari_ini['Perempuan'] = isset($q['P']) ? (int) $q['P'] : 0;
         $q = $pdo->query('SELECT jenis_kelamin, COUNT(*) c FROM pendaftar GROUP BY jenis_kelamin')->fetchAll(PDO::FETCH_KEY_PAIR);
-        foreach (['Laki-laki', 'Perempuan'] as $jk) {
-            $jk_total[$jk] = isset($q[$jk]) ? (int) $q[$jk] : 0;
-        }
+        $jk_total['Laki-laki'] = isset($q['L']) ? (int) $q['L'] : 0;
+        $jk_total['Perempuan'] = isset($q['P']) ? (int) $q['P'] : 0;
     } catch (PDOException $ex) {
         // Biarkan nol bila gagal; laporan WA tetap tampil.
     }

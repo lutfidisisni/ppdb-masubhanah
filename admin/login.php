@@ -3,7 +3,7 @@
  * PPDB MA Subhanah Subah — Login admin
  */
 session_start();
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 
 if (!empty($_SESSION['admin_id'])) {
     header('Location: index.php');
