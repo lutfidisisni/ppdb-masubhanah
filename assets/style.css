@@ -268,6 +268,23 @@ legend { font-weight: 800; color: var(--green-dark); padding: 0 8px; }
 .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--red); }
 .field-row { display: grid; gap: 14px; grid-template-columns: 1fr; }
 @media (min-width: 720px) { .field-row { grid-template-columns: 1fr 1fr; } }
+/* --- Admin: formulir padat (Pengaturan) — grid 3–4 kolom untuk field pendek,
+   input lebih pendek, jarak rapat; tetap gaya Xtreme/Purple. --- */
+.form-padat .grid { gap: 12px; }
+.form-padat .cetak-section > .grid + .grid { margin-top: 12px; }
+.form-padat .field { margin-bottom: 0; }
+.form-padat .field label { font-size: 12.5px; margin-bottom: 4px; }
+.form-padat .field input[type="text"], .form-padat .field input[type="tel"],
+.form-padat .field input[type="email"], .form-padat .field input[type="date"],
+.form-padat .field input[type="password"], .form-padat .field input[type="file"],
+.form-padat .field select, .form-padat .field textarea {
+  padding: 9px 11px; font-size: 14px; border-radius: 10px;
+}
+.form-padat .cetak-section { padding: 18px 20px; margin-bottom: 14px; }
+.form-padat .cetak-section > h3 { font-size: 15px; margin-bottom: 12px; padding-bottom: 10px; }
+@media (min-width: 720px) {
+  .form-padat .span-2 { grid-column: span 2; }
+}
 .checkbox { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
 .checkbox input { margin-top: 4px; width: 18px; height: 18px; }
 .alert {
@@ -346,8 +363,6 @@ legend { font-weight: 800; color: var(--green-dark); padding: 0 8px; }
 .sidebar-profile-text { min-width: 0; }
 .sidebar-profile-text strong { display: block; font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-profile-text small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-.sidebar-cta { padding: 16px 16px 6px; }
-.sidebar-cta .btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .sidebar-nav { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
 .sidebar-nav a {
   display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 10px;

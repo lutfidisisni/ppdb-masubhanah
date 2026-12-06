@@ -48,7 +48,7 @@ function rekap_stat($arr, $k): int
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pendaftar Hari Ini — Admin PPDB MA Subhanah Subah</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261206c">
+<link rel="stylesheet" href="../assets/style.css?v=20261206d">
 </head>
 <body>
 

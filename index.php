@@ -20,8 +20,8 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PPDB <?php echo e(setting('tahun_ajaran', '2027/2028')); ?> — <?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?> | Madrasah Aliyah Subah, Batang</title>
 <meta name="description" content="Penerimaan Peserta Didik Baru <?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?>, Subah, Batang. Peminatan MIPA dan IPS. Akreditasi B. Beasiswa prestasi dan sosial, asrama putra dan putri.">
-<link rel="stylesheet" href="assets/tailwind.css?v=20261206c">
-<link rel="stylesheet" href="assets/fontawesome/css/all.min.css?v=20261206c">
+<link rel="stylesheet" href="assets/tailwind.css?v=20261206d">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css?v=20261206d">
 </head>
 <body>
 

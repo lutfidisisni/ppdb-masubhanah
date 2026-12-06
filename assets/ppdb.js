@@ -273,19 +273,25 @@
     wrap.appendChild(input);
     wrap.appendChild(chev);
     input.classList.add('combo-input');
+    // Nilai dari daftar API atau ketikan bebas? Aturan ini dipakai ketiga handler
+    // di bawah: hanya nilai daftar yang diperlakukan seperti dropdown (pilih /
+    // kosongkan); ketikan bebas diperlakukan seperti teks biasa (v4.1).
+    function isListValue(v) {
+      return v !== '' && items[mapKey] && items[mapKey].indexOf(v) !== -1;
+    }
     input.addEventListener('focus', function () {
       if (input.disabled) { return; }
-      // Pilih semua teks agar ketikan baru MENGGANTIKAN nilai lama, bukan menempel di belakangnya
-      // (sebelumnya: pilih ulang Kecamatan/Desa tanpa menghapus dulu jadi "BanyuputihLIMPUNG").
-      input.select();
+      // Pilih semua teks HANYA bila isinya nilai dari daftar — ketikan bebas
+      // dibiarkan agar bisa diedit seperti teks biasa (v4.1: perbaikan live
+      // 6 Des — select() tanpa syarat membuat ketikan bebas ikut terganti).
+      if (isListValue(input.value)) { input.select(); }
       renderCombo(input, panel, items[mapKey], '');
     });
     input.addEventListener('mousedown', function (ev) {
-      // Klik ulang saat field SUDAH fokus tidak memicu 'focus' sama sekali — penempatan
-      // kursor oleh mousedown yang membuat ketikan menempel. Cegah itu dan pilih semua teks.
-      // (Versi sebelumnya memakai mouseup preventDefault — tidak menahan seleksi di Chrome,
-      // karena kursor sudah ditaruh saat mousedown.)
-      if (document.activeElement === input) { ev.preventDefault(); input.select(); }
+      // Klik ulang saat field SUDAH fokus tidak memicu 'focus' sama sekali.
+      // Hanya untuk nilai daftar; ketikan bebas dibiarkan (penempatan kursor
+      // normal agar bisa diedit).
+      if (document.activeElement === input && isListValue(input.value)) { ev.preventDefault(); input.select(); }
     });
     input.addEventListener('click', function () {
       // v4: TIGA versi mengandalkan input.select() semuanya kalah oleh mouse
@@ -297,7 +303,7 @@
       // mungkin ada dua nama yang menempel. Nilai ketikan bebas (bukan
       // dari daftar) dibiarkan agar tetap bisa diedit seperti teks biasa.
       var cur = input.value;
-      if (cur !== '' && items[mapKey] && items[mapKey].indexOf(cur) !== -1) {
+      if (isListValue(cur)) {
         input.value = '';
         // Turunan ikut tidak berlaku: kosongkan + nonaktifkan (aktif lagi
         // begitu induk dipilih ulang).
@@ -309,6 +315,9 @@
           var cl = $('list-' + cid);
           if (cl) { cl.innerHTML = ''; }
         });
+        // Segarkan pratinjau "Alamat Lengkap" (dan alamat ortu/wali bila sama)
+        // — nilai yang dikosongkan tidak memicu event 'input' sendiri.
+        if (typeof syncAlamat === 'function') { syncAlamat(); }
         renderCombo(input, panel, items[mapKey], '');
       }
       // Nilai ketikan bebas: biarkan apa adanya (edit teks normal).

@@ -123,7 +123,7 @@ $val = function ($k) use ($s) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pengaturan — Admin PPDB <?php echo e(setting('nama_madrasah', 'MA Subhanah Subah')); ?></title>
-<link rel="stylesheet" href="../assets/style.css?v=20261206c">
+<link rel="stylesheet" href="../assets/style.css?v=20261206d">
 </head>
 <body>
 
@@ -136,12 +136,12 @@ $val = function ($k) use ($s) {
     <?php if ($pesan !== ''): ?><div class="alert alert-success"><?php echo e($pesan); ?></div><?php endif; ?>
     <?php if ($galat !== ''): ?><div class="alert alert-error"><?php echo e($galat); ?></div><?php endif; ?>
 
-    <form method="post" action="pengaturan.php" enctype="multipart/form-data">
+    <form method="post" action="pengaturan.php" enctype="multipart/form-data" class="form-padat">
       <?php echo csrf_field(); ?>
 
       <div class="cetak-section">
         <h3>1. Tahun Pelajaran</h3>
-        <div class="grid grid-2">
+        <div class="grid grid-4">
           <div class="field">
             <label for="tahun_ajaran">Tahun Ajaran Aktif <span class="req">*</span></label>
             <input id="tahun_ajaran" name="tahun_ajaran" type="text" required
@@ -152,7 +152,7 @@ $val = function ($k) use ($s) {
             <input id="kuota" name="kuota" type="text" inputmode="numeric"
               value="<?php echo e($val('kuota')); ?>" placeholder="90">
           </div>
-          <div class="field">
+          <div class="field span-2">
             <label for="gelombang1_nama">Nama Gelombang I</label>
             <input id="gelombang1_nama" name="gelombang1_nama" type="text"
               value="<?php echo e($val('gelombang1_nama')); ?>" placeholder="Gelombang I">
@@ -167,7 +167,7 @@ $val = function ($k) use ($s) {
             <input id="gelombang1_selesai" name="gelombang1_selesai" type="date"
               value="<?php echo e($val('gelombang1_selesai')); ?>">
           </div>
-          <div class="field">
+          <div class="field span-2">
             <label for="gelombang2_nama">Nama Gelombang II</label>
             <input id="gelombang2_nama" name="gelombang2_nama" type="text"
               value="<?php echo e($val('gelombang2_nama')); ?>" placeholder="Gelombang II">
@@ -182,24 +182,26 @@ $val = function ($k) use ($s) {
             <input id="gelombang2_selesai" name="gelombang2_selesai" type="date"
               value="<?php echo e($val('gelombang2_selesai')); ?>">
           </div>
-        </div>
-        <div class="field">
+        <div class="field span-2">
           <label for="biaya_pendaftaran">Biaya Pendaftaran</label>
           <input id="biaya_pendaftaran" name="biaya_pendaftaran" type="text"
             value="<?php echo e($val('biaya_pendaftaran')); ?>"
             placeholder="mis. Rp50.000 — kosongkan bila belum ditentukan">
         </div>
-        <div class="field">
-          <label for="info_jadwal">Info Jadwal Lain (verifikasi / pengumuman / daftar ulang)</label>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="info_jadwal">Info Jadwal Lain (verifikasi / pengumuman / daftar ulang)</label>
           <textarea id="info_jadwal" name="info_jadwal" rows="2"
             placeholder="Kosongkan bila belum ada jadwal"><?php echo e($val('info_jadwal')); ?></textarea>
+          </div>
         </div>
       </div>
 
       <div class="cetak-section">
         <h3>2. Identitas Madrasah</h3>
-        <div class="grid grid-2">
-          <div class="field">
+        <div class="grid grid-4">
+          <div class="field span-2">
             <label for="nama_madrasah">Nama Madrasah <span class="req">*</span></label>
             <input id="nama_madrasah" name="nama_madrasah" type="text" required
               value="<?php echo e($val('nama_madrasah')); ?>">
@@ -209,7 +211,7 @@ $val = function ($k) use ($s) {
             <input id="npsn" name="npsn" type="text" inputmode="numeric"
               value="<?php echo e($val('npsn')); ?>">
           </div>
-          <div class="field">
+          <div class="field span-2">
             <label for="kepala_madrasah">Nama Kepala Madrasah</label>
             <input id="kepala_madrasah" name="kepala_madrasah" type="text"
               value="<?php echo e($val('kepala_madrasah')); ?>" placeholder="Diisi bila sudah diketahui">
@@ -219,29 +221,26 @@ $val = function ($k) use ($s) {
             <input id="kode_pos" name="kode_pos" type="text" inputmode="numeric"
               value="<?php echo e($val('kode_pos')); ?>">
           </div>
-        </div>
-        <div class="field">
-          <label for="alamat">Alamat</label>
-          <textarea id="alamat" name="alamat" rows="2"><?php echo e($val('alamat')); ?></textarea>
-        </div>
-        <div class="field">
+        <div class="field span-2">
           <label for="yayasan">Yayasan</label>
           <input id="yayasan" name="yayasan" type="text" value="<?php echo e($val('yayasan')); ?>">
+        </div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="alamat">Alamat</label>
+            <textarea id="alamat" name="alamat" rows="2"><?php echo e($val('alamat')); ?></textarea>
+          </div>
         </div>
       </div>
 
       <div class="cetak-section">
         <h3>3. Kontak &amp; Media Sosial</h3>
-        <div class="grid grid-2">
+        <div class="grid grid-4">
           <div class="field">
             <label for="telepon">Telepon / WhatsApp Panitia</label>
             <input id="telepon" name="telepon" type="text" value="<?php echo e($val('telepon')); ?>"
               placeholder="0812 2522 5427">
-          </div>
-          <div class="field">
-            <label for="wa_link">Tautan WhatsApp (wa.me)</label>
-            <input id="wa_link" name="wa_link" type="text" value="<?php echo e($val('wa_link')); ?>"
-              placeholder="https://wa.me/6281225225427">
           </div>
           <div class="field">
             <label for="email">Email Resmi</label>
@@ -257,6 +256,11 @@ $val = function ($k) use ($s) {
             <label for="facebook">Facebook</label>
             <input id="facebook" name="facebook" type="text" value="<?php echo e($val('facebook')); ?>"
               placeholder="@subhanah.official">
+          </div>
+          <div class="field span-2">
+            <label for="wa_link">Tautan WhatsApp (wa.me)</label>
+            <input id="wa_link" name="wa_link" type="text" value="<?php echo e($val('wa_link')); ?>"
+              placeholder="https://wa.me/6281225225427">
           </div>
           <div class="field">
             <label for="youtube">YouTube</label>

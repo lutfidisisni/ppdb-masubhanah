@@ -95,9 +95,6 @@ $inisial_admin = strtoupper(substr((string) ($_SESSION['admin_username'] ?? 'A')
       <small>Administrator</small>
     </div>
   </div>
-  <div class="sidebar-cta">
-    <a class="btn" href="../daftar.php" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Lihat Formulir</a>
-  </div>
   <nav class="sidebar-nav">
     <div class="sidebar-group">Utama</div>
     <?php echo nav_link('dashboard', 'index.php', 'fa-gauge-high', 'Dashboard'); ?>
