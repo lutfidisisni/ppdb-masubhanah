@@ -88,13 +88,6 @@ $inisial_admin = strtoupper(substr((string) ($_SESSION['admin_username'] ?? 'A')
   </div>
 </header>
 <aside class="admin-sidebar" id="admin-sidebar" aria-label="Menu admin">
-  <div class="sidebar-profile">
-    <span class="avatar avatar-lg"><?php echo e($inisial_admin); ?></span>
-    <div class="sidebar-profile-text">
-      <strong><?php echo e($_SESSION['admin_username']); ?></strong>
-      <small>Administrator</small>
-    </div>
-  </div>
   <nav class="sidebar-nav">
     <div class="sidebar-group">Utama</div>
     <?php echo nav_link('dashboard', 'index.php', 'fa-gauge-high', 'Dashboard'); ?>
