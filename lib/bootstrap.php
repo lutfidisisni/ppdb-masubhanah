@@ -325,3 +325,97 @@ if (!function_exists('rate_limit_clear')) {
         }
     }
 }
+
+// ============================================================
+// LISENSI / AKTIVASI APLIKASI
+// ============================================================
+// Aplikasi hanya bisa dipakai bila pengaturan lisensi_aktif = '1'.
+// Bila belum aktif, halaman publik menampilkan pemberitahuan sopan
+// dan halaman admin diarahkan ke admin/aktivasi.php untuk memasukkan
+// kode aktivasi dari pengembang. Sidik jari (SHA-256) kode aktivasi
+// disimpan di pengaturan lisensi_hash — kode aslinya TIDAK ada di
+// kode program maupun database. Data pendaftar tidak disentuh sama
+// sekali oleh kunci ini.
+
+/**
+ * Apakah aplikasi sudah diaktifkan? Pengaturan yang belum ada
+ * dianggap belum aktif (gagal tertutup / fail-closed).
+ */
+if (!function_exists('lisensi_aktif')) {
+    function lisensi_aktif(): bool
+    {
+        return setting('lisensi_aktif', '0') === '1';
+    }
+}
+
+/**
+ * Halaman pemberitahuan untuk pengunjung publik bila aplikasi
+ * belum diaktifkan. Sopan dan netral — tidak menyebut pembayaran.
+ * Dipanggil dari entry point di folder utama (index.php, daftar.php).
+ */
+if (!function_exists('lisensi_halaman_kunci')) {
+    function lisensi_halaman_kunci(): void
+    {
+        http_response_code(503);
+        $nama    = setting('nama_madrasah', 'MA Subhanah Subah');
+        $logo    = setting('logo');
+        $telepon = setting('telepon');
+        ?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendaftaran Online Belum Diaktifkan — PPDB <?php echo e($nama); ?></title>
+<link rel="stylesheet" href="assets/style.css?v=20261206e">
+</head>
+<body>
+<main class="section">
+  <div class="container">
+    <div class="card login-card">
+      <?php if ($logo !== ''): ?>
+      <p class="text-center"><img src="assets/<?php echo e($logo); ?>" alt="Logo <?php echo e($nama); ?>" style="max-height:72px;"></p>
+      <?php endif; ?>
+      <h2 class="text-center">Pendaftaran Online Belum Diaktifkan</h2>
+      <p class="text-center muted"><?php echo e($nama); ?></p>
+      <p class="text-center">Mohon maaf, aplikasi pendaftaran online PPDB <?php echo e($nama); ?> saat ini belum diaktifkan. Silakan hubungi panitia PPDB untuk informasi lebih lanjut.</p>
+      <?php if ($telepon !== ''): ?>
+      <p class="text-center">Kontak panitia: <?php echo e($telepon); ?></p>
+      <?php endif; ?>
+      <p class="text-center mt-3"><a href="admin/aktivasi.php">Aktivasi</a></p>
+    </div>
+  </div>
+</main>
+</body>
+</html>
+        <?php
+        exit;
+    }
+}
+
+/**
+ * Penjaga halaman publik: tampilkan halaman kunci bila aplikasi
+ * belum diaktifkan.
+ */
+if (!function_exists('lisensi_jaga_publik')) {
+    function lisensi_jaga_publik(): void
+    {
+        if (!lisensi_aktif()) {
+            lisensi_halaman_kunci();
+        }
+    }
+}
+
+/**
+ * Penjaga halaman admin: arahkan ke halaman aktivasi bila aplikasi
+ * belum diaktifkan. Hanya dipanggil dari file di folder admin/.
+ */
+if (!function_exists('lisensi_jaga_admin')) {
+    function lisensi_jaga_admin(): void
+    {
+        if (!lisensi_aktif()) {
+            header('Location: aktivasi.php');
+            exit;
+        }
+    }
+}

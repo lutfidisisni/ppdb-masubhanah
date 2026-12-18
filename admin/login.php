@@ -3,6 +3,8 @@
  * PPDB MA Subhanah Subah — Login admin
  */
 require_once __DIR__ . '/../lib/bootstrap.php';
+// Aplikasi belum diaktifkan: login diarahkan ke halaman aktivasi.
+lisensi_jaga_admin();
 
 if (!empty($_SESSION['admin_id'])) {
     header('Location: index.php');
@@ -61,6 +63,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="card login-card">
       <h2 class="text-center">Login Admin PPDB</h2>
       <p class="text-center muted">MA Subhanah Subah</p>
+      <?php if (isset($_GET['aktivasi']) && $_GET['aktivasi'] === 'sukses'): ?>
+      <div class="alert alert-success">Aplikasi berhasil diaktifkan. Silakan login.</div>
+      <?php endif; ?>
       <?php if ($error !== ''): ?>
       <div class="alert alert-error"><?php echo e($error); ?></div>
       <?php endif; ?>

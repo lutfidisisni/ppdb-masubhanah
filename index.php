@@ -7,6 +7,7 @@
  * tabel settings (diubah lewat halaman admin Pengaturan).
  */
 require_once __DIR__ . '/lib/bootstrap.php';
+lisensi_jaga_publik();
 
 $ig = ltrim(setting('instagram', '@subhanah.official'), '@');
 $fb = ltrim(setting('facebook', '@subhanah.official'), '@');

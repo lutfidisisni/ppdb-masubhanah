@@ -18,6 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// Aplikasi belum diaktifkan: cek NIK tidak tersedia.
+if (!lisensi_aktif()) {
+    http_response_code(503);
+    echo json_encode(['error' => 'Aplikasi belum diaktifkan.']);
+    exit;
+}
+
 if (rate_limit_count('cek-nik', client_ip(), 60) >= 30) {
     http_response_code(429);
     echo json_encode(['error' => 'Terlalu banyak permintaan. Coba lagi sebentar.']);

@@ -98,6 +98,14 @@ CREATE TABLE IF NOT EXISTS `settings` (
   PRIMARY KEY (`kunci`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Lisensi/aktivasi: instalasi baru langsung aktif. Untuk mengunci
+-- sebuah deployment, isi lisensi_hash dengan SHA-256 dari kode
+-- aktivasi yang dinormalisasi (huruf besar, hanya A-Z dan 0-9,
+-- tanpa tanda hubung) lalu ubah lisensi_aktif menjadi '0' di tabel
+-- settings. Aplikasi dibuka lagi lewat admin/aktivasi.php dengan
+-- memasukkan kode aktivasinya (lihat README bagian Lisensi).
+INSERT IGNORE INTO settings (kunci, nilai) VALUES ('lisensi_aktif', '1');
+
 -- Riwayat backup database (dari halaman admin Backup)
 CREATE TABLE IF NOT EXISTS `backup_history` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,

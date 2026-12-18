@@ -6,6 +6,8 @@
 // Bootstrap memulai session dengan cookie yang diperkeras,
 // jadi session harus dimulai lewat bootstrap sebelum memeriksa login.
 require_once __DIR__ . '/../lib/bootstrap.php';
+// Aplikasi belum diaktifkan: semua halaman admin ke halaman aktivasi.
+lisensi_jaga_admin();
 if (empty($_SESSION['admin_id'])) {
     header('Location: login.php');
     exit;

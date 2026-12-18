@@ -13,6 +13,14 @@
  * daftar, dan catatan penyimpanan nomor.
  */
 require_once __DIR__ . '/lib/bootstrap.php';
+
+// Aplikasi belum diaktifkan: unduhan bukti tidak tersedia.
+if (!lisensi_aktif()) {
+    http_response_code(503);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Aplikasi PPDB belum diaktifkan.';
+    exit;
+}
 require __DIR__ . '/lib/fpdf.php';
 
 function bukti_gagal($kode, $pesan): void

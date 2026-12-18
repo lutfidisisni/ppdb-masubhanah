@@ -301,3 +301,29 @@ Akreditasi B (nilai 81). Peminatan: MIPA dan IPS. Jumlah siswa ±92.
 Kuota PPDB 90 siswa (sesuai poster 2026/2027, konfirmasi bila berubah).
 Yayasan YSS SUBAH, LP Ma'arif NU.
 Instagram/TikTok/YouTube/Facebook: @subhanah.official.
+
+## 13. Lisensi / Aktivasi
+
+Aplikasi hanya bisa dipakai bila pengaturan `lisensi_aktif` di tabel
+`settings` bernilai `'1'`. Instalasi baru langsung aktif (di-seed oleh
+`install.sql`).
+
+- **Mengunci deployment:** isi `lisensi_hash` dengan SHA-256 dari kode
+  aktivasi yang dinormalisasi (huruf besar, hanya A-Z dan 0-9, tanda
+  hubung/spasi dibuang), lalu ubah `lisensi_aktif` menjadi `'0'`.
+  Selama terkunci, halaman publik menampilkan pemberitahuan
+  "Pendaftaran Online Belum Diaktifkan", cek NIK dan unduh bukti
+  mengembalikan 503, dan semua halaman admin diarahkan ke
+  `admin/aktivasi.php`. Data pendaftar tidak diubah sama sekali.
+- **Membuka kunci:** buka `admin/aktivasi.php` (tidak perlu login
+  admin) dan masukkan kode aktivasi dari pengembang. Kode
+  dinormalisasi lalu sidik jari SHA-256-nya dicocokkan timing-safe
+  dengan `lisensi_hash`; percobaan dibatasi 5 kali per 15 menit per
+  IP. Berhasil → `lisensi_aktif` menjadi `'1'` dan aplikasi normal
+  lagi.
+- **Jalan keluar pengembang:** bila kode hilang, ubah langsung
+  `lisensi_aktif` menjadi `'1'` di tabel `settings` lewat
+  phpMyAdmin/Terminal.
+
+Kode aktivasi aslinya tidak disimpan di kode program maupun database
+— yang tersimpan hanya sidik jari SHA-256-nya di `lisensi_hash`.

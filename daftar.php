@@ -8,6 +8,7 @@
  * NIK dicek unik saat submit (dan via AJAX di cek-nik.php).
  */
 require_once __DIR__ . '/lib/bootstrap.php';
+lisensi_jaga_publik();
 
 // Jebakan waktu anti-spam: catat kapan formulir dibuka (GET).
 // Submit yang datang < 3 detik setelahnya ditolak di bawah.
