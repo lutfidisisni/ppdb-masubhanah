@@ -350,7 +350,7 @@ if (!function_exists('lisensi_aktif')) {
 
 /**
  * Halaman pemberitahuan untuk pengunjung publik bila aplikasi
- * belum diaktifkan. Sopan dan netral — tidak menyebut pembayaran.
+ * belum diaktifkan. Sopan dan netral untuk pengunjung umum.
  * Dipanggil dari entry point di folder utama (index.php, daftar.php).
  */
 if (!function_exists('lisensi_halaman_kunci')) {
