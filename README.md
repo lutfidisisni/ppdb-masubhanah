@@ -311,10 +311,12 @@ Aplikasi hanya bisa dipakai bila pengaturan `lisensi_aktif` di tabel
 - **Mengunci deployment:** isi `lisensi_hash` dengan SHA-256 dari kode
   aktivasi yang dinormalisasi (huruf besar, hanya A-Z dan 0-9, tanda
   hubung/spasi dibuang), lalu ubah `lisensi_aktif` menjadi `'0'`.
-  Selama terkunci, halaman publik menampilkan pemberitahuan
-  "Pendaftaran Online Belum Diaktifkan", cek NIK dan unduh bukti
-  mengembalikan 503, dan semua halaman admin diarahkan ke
-  `admin/aktivasi.php`. Data pendaftar tidak diubah sama sekali.
+  Selama terkunci, landing page tetap terbuka dengan tombol daftar
+  nonaktif ("Pendaftaran Belum Dibuka"), formulir pendaftaran
+  menampilkan pemberitahuan "Pendaftaran Online Belum Diaktifkan",
+  cek NIK dan unduh bukti mengembalikan 503, dan semua halaman admin
+  diarahkan ke `admin/aktivasi.php`. Data pendaftar tidak diubah
+  sama sekali.
 - **Membuka kunci:** buka `admin/aktivasi.php` (tidak perlu login
   admin) dan masukkan kode aktivasi dari pengembang. Kode
   dinormalisasi lalu sidik jari SHA-256-nya dicocokkan timing-safe

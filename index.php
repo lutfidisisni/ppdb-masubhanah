@@ -7,7 +7,20 @@
  * tabel settings (diubah lewat halaman admin Pengaturan).
  */
 require_once __DIR__ . '/lib/bootstrap.php';
-lisensi_jaga_publik();
+
+// Landing tetap terbuka sebelum aktivasi; yang terkunci adalah
+// formulir pendaftaran dan akses admin. Tombol daftar tampil
+// nonaktif selama aplikasi belum diaktifkan.
+$lisensi_aktif = lisensi_aktif();
+function cta_daftar($kelas, $teks, $ikon = true)
+{
+    global $lisensi_aktif;
+    if ($lisensi_aktif) {
+        $panah = $ikon ? ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>' : '';
+        return '<a class="' . $kelas . '" href="daftar.php">' . $teks . $panah . '</a>';
+    }
+    return '<span class="' . $kelas . '" aria-disabled="true" style="opacity:.55;pointer-events:none;">Pendaftaran Belum Dibuka</span>';
+}
 
 $ig = ltrim(setting('instagram', '@subhanah.official'), '@');
 $fb = ltrim(setting('facebook', '@subhanah.official'), '@');
@@ -42,7 +55,7 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
       <a class="hidden text-ink/80 transition hover:text-brand md:inline" href="#peminatan">Peminatan</a>
       <a class="hidden text-ink/80 transition hover:text-brand md:inline" href="#alur">Alur</a>
       <a class="hidden text-ink/80 transition hover:text-brand md:inline" href="#kontak">Kontak</a>
-      <a class="btn btn-sm" href="daftar.php">Daftar Sekarang</a>
+      <?php echo cta_daftar('btn btn-sm', 'Daftar Sekarang', false); ?>
     </nav>
   </div>
 </header>
@@ -67,7 +80,7 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
           <div class="stat-pill"><b>Kuota <?php echo e(setting('kuota', '90')); ?></b><span>Siswa &middot; TA <?php echo e(setting('tahun_ajaran', '2027/2028')); ?></span></div>
         </div>
         <div class="flex flex-wrap gap-2.5">
-          <a class="btn btn-accent" href="daftar.php">Daftar Sekarang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <?php echo cta_daftar('btn btn-accent', 'Daftar Sekarang'); ?>
           <a class="btn btn-outline" href="#alur">Lihat Alur Pendaftaran</a>
         </div>
       </div>
@@ -268,7 +281,7 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
       <p class="mt-2 text-sm text-muted">Kuota <?php echo e(setting('kuota', '90')); ?> siswa &mdash; sesuai poster tahun ajaran 2026/2027, konfirmasi bila berubah.</p>
       <p class="mt-2 text-sm text-muted"><?php echo setting('info_jadwal') !== '' ? e(setting('info_jadwal')) : 'Jadwal verifikasi, pengumuman, dan daftar ulang menyusul dari panitia. [Jadwal verifikasi/pengumuman/daftar ulang &mdash; diisi sekolah.]'; ?></p>
     </div>
-    <p class="mt-4"><a class="btn" href="daftar.php">Isi Formulir Pendaftaran <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+    <p class="mt-4"><?php echo cta_daftar('btn', 'Isi Formulir Pendaftaran'); ?></p>
   </div>
 </section>
 
@@ -278,7 +291,7 @@ $tk = ltrim(setting('tiktok', '@subhanah.official'), '@');
     <p class="sec-sub">Sebarkan ke calon siswa dan orang tua.</p>
     <img class="poster-img mx-auto" src="assets/poster-ppdb.png" alt="Poster PPDB MA Subhanah Subah — Kuota Masih Tersedia">
     <p class="mt-4 flex flex-wrap justify-center gap-2.5">
-      <a class="btn btn-accent" href="daftar.php">Daftar Sekarang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <?php echo cta_daftar('btn btn-accent', 'Daftar Sekarang'); ?>
       <a class="btn btn-outline" href="<?php echo e(setting('wa_link', 'https://wa.me/6281225225427')); ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Tanya via WhatsApp</a>
     </p>
   </div>

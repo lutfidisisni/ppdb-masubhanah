@@ -330,7 +330,8 @@ if (!function_exists('rate_limit_clear')) {
 // LISENSI / AKTIVASI APLIKASI
 // ============================================================
 // Aplikasi hanya bisa dipakai bila pengaturan lisensi_aktif = '1'.
-// Bila belum aktif, halaman publik menampilkan pemberitahuan sopan
+// Bila belum aktif, landing page tetap terbuka (tombol daftar
+// nonaktif), formulir pendaftaran menampilkan pemberitahuan sopan,
 // dan halaman admin diarahkan ke admin/aktivasi.php untuk memasukkan
 // kode aktivasi dari pengembang. Sidik jari (SHA-256) kode aktivasi
 // disimpan di pengaturan lisensi_hash — kode aslinya TIDAK ada di
@@ -351,7 +352,8 @@ if (!function_exists('lisensi_aktif')) {
 /**
  * Halaman pemberitahuan untuk pengunjung publik bila aplikasi
  * belum diaktifkan. Sopan dan netral untuk pengunjung umum.
- * Dipanggil dari entry point di folder utama (index.php, daftar.php).
+ * Dipanggil dari formulir pendaftaran (daftar.php); landing page
+ * tetap terbuka dengan tombol daftar nonaktif.
  */
 if (!function_exists('lisensi_halaman_kunci')) {
     function lisensi_halaman_kunci(): void
