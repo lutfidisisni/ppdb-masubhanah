@@ -3,14 +3,22 @@
  * PPDB MA Subhanah Subah — Penjaga halaman admin.
  * Sertakan file ini di awal setiap halaman admin yang butuh login.
  */
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
+// Bootstrap memulai session dengan cookie yang diperkeras,
+// jadi session harus dimulai lewat bootstrap sebelum memeriksa login.
+require_once __DIR__ . '/../lib/bootstrap.php';
 if (empty($_SESSION['admin_id'])) {
     header('Location: login.php');
     exit;
 }
-require_once __DIR__ . '/../config.php';
+// Batas diam: session admin yang tidak aktif lebih dari 2 jam
+// diakhiri dan harus login lagi.
+if (isset($_SESSION['admin_last']) && (time() - (int) $_SESSION['admin_last']) > 7200) {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: login.php');
+    exit;
+}
+$_SESSION['admin_last'] = time();
 // Muat nama admin untuk header (kolom `nama` mungkin belum ada di instalasi lama).
 if (empty($_SESSION['admin_nama'])) {
     try {

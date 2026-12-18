@@ -2,8 +2,7 @@
 /**
  * PPDB MA Subhanah Subah — Login admin
  */
-session_start();
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../lib/bootstrap.php';
 
 if (!empty($_SESSION['admin_id'])) {
     header('Location: index.php');
@@ -14,6 +13,10 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check(isset($_POST['csrf_token']) ? $_POST['csrf_token'] : '')) {
         $error = 'Sesi login tidak valid. Muat ulang halaman lalu coba lagi.';
+    } elseif (rate_limit_count('login', client_ip(), 900) >= 5) {
+        // Terlalu banyak percobaan gagal dari IP ini: jangan periksa
+        // password sama sekali dan jangan catat percobaan baru.
+        $error = 'Terlalu banyak percobaan login. Coba lagi 15 menit lagi.';
     } else {
         $username = isset($_POST['username']) ? trim((string) $_POST['username']) : '';
         $password = isset($_POST['password']) ? (string) $_POST['password'] : '';
@@ -28,10 +31,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     session_regenerate_id(true);
                     $_SESSION['admin_id'] = (int) $row['id'];
                     $_SESSION['admin_username'] = $row['username'];
+                    $_SESSION['admin_last'] = time();
+                    rate_limit_clear('login', client_ip());
                     log_admin('Login', 'Login berhasil.');
                     header('Location: index.php');
                     exit;
                 }
+                rate_limit_record('login', client_ip());
                 log_admin('Gagal Login', 'Username: ' . $username);
                 $error = 'Username atau password salah.';
             } catch (PDOException $ex) {

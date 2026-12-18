@@ -6,7 +6,7 @@
  * filter tanggal dan aksi. Di balik login (auth.php).
  */
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../lib/bootstrap.php';
 
 // Terima filter tanggal dalam format dd/mm/yyyy (tampilan) maupun yyyy-mm-dd
 // (tautan lama/paginasi); kembalikan '' bila tidak valid agar filter

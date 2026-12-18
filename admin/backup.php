@@ -6,7 +6,7 @@
  * tabel backup_history. Di balik login (auth.php).
  */
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../lib/bootstrap.php';
 
 /**
  * Buat dump SQL (struktur + isi) semua tabel aplikasi, tanpa mysqldump.

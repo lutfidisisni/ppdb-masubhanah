@@ -12,8 +12,7 @@
  * Pengaturan), judul, nomor, nama, jalur, peminatan, gelombang, tanggal
  * daftar, dan catatan penyimpanan nomor.
  */
-session_start();
-require __DIR__ . '/config.php';
+require_once __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/fpdf.php';
 
 function bukti_gagal($kode, $pesan): void

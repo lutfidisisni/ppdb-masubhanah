@@ -556,10 +556,18 @@
         return;
       }
       nikTimer = setTimeout(function () {
-        fetch(cekUrl + '?nik=' + encodeURIComponent(v) + (kecuali !== '' ? '&kecuali=' + encodeURIComponent(kecuali) : ''))
+        // POST agar NIK tidak tercatat di log akses server.
+        var body = new URLSearchParams();
+        body.set('nik', v);
+        if (kecuali !== '') { body.set('kecuali', kecuali); }
+        fetch(cekUrl, { method: 'POST', body: body })
           .then(function (r) { return r.json(); })
           .then(function (data) {
-            if (data.exists) {
+            if (data.error) {
+              // Mis. kena batas permintaan: jangan simpulkan apa-apa.
+              hint.textContent = 'NIK harus tepat 16 digit angka dan belum pernah terdaftar.';
+              hint.style.color = '';
+            } else if (data.exists) {
               hint.textContent = 'NIK ini sudah terdaftar. Bila Anda sudah mendaftar sebelumnya, hubungi panitia PPDB.';
               hint.style.color = '#b91c1c';
             } else {

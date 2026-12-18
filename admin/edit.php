@@ -7,7 +7,7 @@
  * pendaftar ini sendiri. Di balik login (auth.php) + CSRF.
  */
 require __DIR__ . '/auth.php';
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../lib/bootstrap.php';
 
 $nav_active = 'laporan';
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -781,6 +781,6 @@ function chk($k, $v): string
   </div>
 </main>
 
-<script src="../assets/ppdb.js?v=20261206e"></script>
+<script src="../assets/ppdb.js?v=20261218a"></script>
 </body>
 </html>

@@ -7,8 +7,13 @@
  * Semua validasi sisi server, token CSRF, PDO prepared statement.
  * NIK dicek unik saat submit (dan via AJAX di cek-nik.php).
  */
-session_start();
-require __DIR__ . '/config.php';
+require_once __DIR__ . '/lib/bootstrap.php';
+
+// Jebakan waktu anti-spam: catat kapan formulir dibuka (GET).
+// Submit yang datang < 3 detik setelahnya ditolak di bawah.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $_SESSION['form_mulai'] = time();
+}
 
 $pendidikan_list = ['SD/MI Sederajat','SLTP Sederajat','SLTA Sederajat','D1','D2','D3','S1/D4','S2','S3','Tidak Sekolah','Belum Sekolah'];
 $pekerjaan_list  = ['Tidak Bekerja','Pensiunan','PNS','TNI/Polisi','Guru/Dosen','Pegawai Swasta',
@@ -79,6 +84,23 @@ function alamat_lengkap(array $d): string
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check(isset($_POST['csrf_token']) ? $_POST['csrf_token'] : '')) {
         $errors['_csrf'] = 'Sesi formulir tidak valid. Muat ulang halaman lalu isi kembali.';
+    }
+
+    // --- Anti-spam: honeypot, jebakan waktu, batas per IP ---
+    // Semua penolakan memakai pesan umum yang sama agar sebabnya
+    // tidak terbaca oleh pengirim spam.
+    $spam = false;
+    if (isset($_POST['alamat_web']) && trim((string) $_POST['alamat_web']) !== '') {
+        $spam = true; // field jebakan terisi: hampir pasti bot
+    }
+    if (isset($_SESSION['form_mulai']) && (time() - (int) $_SESSION['form_mulai']) < 3) {
+        $spam = true; // formulir 7 langkah tidak mungkin diisi < 3 detik
+    }
+    if (!$spam && rate_limit_count('daftar', client_ip(), 3600) >= 30) {
+        $spam = true; // terlalu banyak pendaftaran berhasil dari IP ini
+    }
+    if ($spam) {
+        $errors['_db'] = 'Pendaftaran gagal disimpan. Silakan coba lagi atau hubungi panitia.';
     }
 
     $fields = ['jalur','jenis_prestasi','nama_lomba','peminatan',
@@ -250,8 +272,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // --- Simpan ---
     if (empty($errors)) {
+        $pdo = null;
+        $terkunci = false;
         try {
             $pdo = db();
+            // Nomor dibedakan per gelombang: PPDB-2027-G1-0001 / PPDB-2027-G2-0001.
+            // Gelombang dilihat dari tanggal daftar (CURDATE, sama dengan
+            // created_at) vs tanggal selesai Gelombang I di Pengaturan.
+            $hari_ini = (string) $pdo->query('SELECT CURDATE()')->fetchColumn();
+            $g1_selesai = setting('gelombang1_selesai', '');
+            $gel = ($g1_selesai === '' || $hari_ini <= $g1_selesai) ? 'G1' : 'G2';
+            // Kunci penomoran agar dua pendaftaran bersamaan tidak berebut
+            // nomor yang sama. Kunci dilepas di blok finally di bawah.
+            $lock = $pdo->query("SELECT GET_LOCK('ppdb_nomor', 10)")->fetchColumn();
+            if ((int) $lock !== 1) {
+                throw new RuntimeException('Gagal mengambil kunci penomoran.');
+            }
+            $terkunci = true;
+            $pdo->beginTransaction();
+            // Nomor urut = nomor terbesar yang ada di gelombang ini + 1.
+            // Celah di tengah (nomor yang dihapus admin) TIDAK diisi ulang;
+            // hanya bila nomor terakhir yang dihapus, pendaftar berikutnya
+            // mengisi nomor terakhir itu. Data kosong mulai dari 0001.
+            $mx = $pdo->prepare(
+                "SELECT MAX(CAST(SUBSTRING_INDEX(no_pendaftaran, '-', -1) AS UNSIGNED))
+                 FROM pendaftar WHERE no_pendaftaran LIKE :prefix"
+            );
+            $mx->execute([':prefix' => 'PPDB-' . PPDB_TAHUN . '-' . $gel . '-%']);
+            $maks = $mx->fetchColumn();
+            $urut = ($maks === false || $maks === null) ? 1 : ((int) $maks + 1);
+            $no = 'PPDB-' . PPDB_TAHUN . '-' . $gel . '-' . str_pad((string) $urut, 4, '0', STR_PAD_LEFT);
             $stmt = $pdo->prepare(
                 'INSERT INTO pendaftar
                  (no_pendaftaran, jalur, jenis_prestasi, nama_lomba, peminatan,
@@ -262,7 +312,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   nama_wali, hubungan_wali, pendidikan_wali, pekerjaan_wali, alamat_wali, no_hp_wali,
                   asal_sekolah, alamat_sekolah, nisn, motivasi)
                  VALUES
-                 (NULL, :jalur, :jenis_prestasi, :nama_lomba, :peminatan,
+                 (:no_pendaftaran, :jalur, :jenis_prestasi, :nama_lomba, :peminatan,
                   :nama_lengkap, :nik, :jenis_kelamin, :tempat_lahir, :tanggal_lahir, :no_hp_siswa,
                   :tinggal_bersama, :dukuh_jalan, :provinsi, :kabupaten, :kecamatan, :desa, :rt, :rw, :alamat_lengkap,
                   :nama_ayah, :pendidikan_ayah, :pekerjaan_ayah, :nama_ibu, :pendidikan_ibu, :pekerjaan_ibu,
@@ -271,6 +321,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   :asal_sekolah, :alamat_sekolah, :nisn, :motivasi)'
             );
             $stmt->execute([
+                ':no_pendaftaran'  => $no,
                 ':jalur'           => $old['jalur'],
                 ':jenis_prestasi'  => $old['jalur'] === 'Prestasi' ? $old['jenis_prestasi'] : null,
                 ':nama_lomba'      => $old['jalur'] === 'Prestasi' ? $old['nama_lomba'] : null,
@@ -311,34 +362,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':nisn'            => $old['nisn'] !== '' ? $old['nisn'] : null,
                 ':motivasi'        => $old['motivasi'],
             ]);
-            $id = (int) $pdo->lastInsertId();
-            // Nomor dibedakan per gelombang: PPDB-2027-G1-0001 / PPDB-2027-G2-0001.
-            // Gelombang dilihat dari tanggal daftar (CURDATE, sama dengan created_at)
-            // vs rentang di Pengaturan; nomor urut = posisi pendaftar di gelombang itu.
-            $hari_ini = (string) $pdo->query('SELECT CURDATE()')->fetchColumn();
-            $g1_selesai = setting('gelombang1_selesai', '');
-            $gel = ($g1_selesai === '' || $hari_ini <= $g1_selesai) ? 'G1' : 'G2';
-            $g_mulai = setting($gel === 'G1' ? 'gelombang1_mulai' : 'gelombang2_mulai', '');
-            $g_selesai = $gel === 'G1' ? $g1_selesai : setting('gelombang2_selesai', '');
-            if ($g_mulai !== '' && $g_selesai !== '') {
-                $cnt = $pdo->prepare('SELECT COUNT(*) FROM pendaftar WHERE DATE(created_at) BETWEEN :m AND :s');
-                $cnt->execute([':m' => $g_mulai, ':s' => $g_selesai]);
-                $urut = (int) $cnt->fetchColumn(); // baris ini sudah terhitung
-            } else {
-                $urut = $id; // tanggal gelombang belum diisi: pakai nomor urut global
-            }
-            $urut = max(1, $urut);
-            do {
-                $no = 'PPDB-' . PPDB_TAHUN . '-' . $gel . '-' . str_pad((string) $urut, 4, '0', STR_PAD_LEFT);
-                $cek = $pdo->prepare('SELECT COUNT(*) FROM pendaftar WHERE no_pendaftaran = :no');
-                $cek->execute([':no' => $no]);
-                $bentrok = (int) $cek->fetchColumn() > 0;
-                if ($bentrok) {
-                    $urut++;
-                }
-            } while ($bentrok);
-            $upd = $pdo->prepare('UPDATE pendaftar SET no_pendaftaran = :no WHERE id = :id');
-            $upd->execute([':no' => $no, ':id' => $id]);
+            $pdo->commit();
+            rate_limit_record('daftar', client_ip());
             log_admin('Pendaftar Baru', $no . ' — ' . $old['nama_lengkap'] . ' (' . $old['jalur'] . ' / ' . $old['peminatan'] . ').');
             $success = [
                 'no'        => $no,
@@ -352,10 +377,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['bukti_exp'] = time() + 3600;
             $success['token'] = $_SESSION['bukti_token'];
         } catch (PDOException $ex) {
+            if ($pdo !== null && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             if ($ex->getCode() === '23000') {
-                $errors['nik'] = 'NIK ini sudah terdaftar. Bila Anda sudah mendaftar sebelumnya, hubungi panitia PPDB.';
+                // Bentrok unik bisa karena NIK, bisa juga karena nomor
+                // pendaftaran. Pesan "NIK sudah terdaftar" hanya bila
+                // NIK itu memang sudah ada di database.
+                $nikAda = false;
+                try {
+                    $cek = db()->prepare('SELECT COUNT(*) FROM pendaftar WHERE nik = :nik');
+                    $cek->execute([':nik' => $old['nik']]);
+                    $nikAda = (int) $cek->fetchColumn() > 0;
+                } catch (Throwable $ex2) {
+                    $nikAda = false;
+                }
+                if ($nikAda) {
+                    $errors['nik'] = 'NIK ini sudah terdaftar. Bila Anda sudah mendaftar sebelumnya, hubungi panitia PPDB.';
+                } else {
+                    $errors['_db'] = 'Pendaftaran gagal disimpan. Silakan coba lagi atau hubungi panitia.';
+                }
             } else {
                 $errors['_db'] = 'Pendaftaran gagal disimpan. Silakan coba lagi atau hubungi panitia.';
+            }
+        } catch (Throwable $ex) {
+            if ($pdo !== null && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            $errors['_db'] = 'Pendaftaran gagal disimpan. Silakan coba lagi atau hubungi panitia.';
+        } finally {
+            if ($terkunci && $pdo !== null) {
+                try {
+                    $pdo->query("SELECT RELEASE_LOCK('ppdb_nomor')");
+                } catch (Throwable $ex) {
+                    // Kunci juga lepas sendiri saat koneksi ditutup.
+                }
             }
         }
     }
@@ -469,6 +525,12 @@ function chk($k, $v): string
 
       <form method="post" action="daftar.php" id="form-ppdb" novalidate>
         <?php echo csrf_field(); ?>
+        <!-- Honeypot anti-spam: field jebakan, tidak terlihat manusia.
+             Bila terisi, pendaftaran ditolak. Jangan dihapus. -->
+        <div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">
+          <label for="alamat_web">Alamat Website</label>
+          <input type="text" id="alamat_web" name="alamat_web" tabindex="-1" autocomplete="off">
+        </div>
 
         <!-- LANGKAH 1: INFORMASI PENDAFTARAN -->
         <fieldset class="form-step active" data-step="1">
@@ -815,6 +877,6 @@ function chk($k, $v): string
   </div>
 </footer>
 
-<script src="assets/ppdb.js?v=20261206d"></script>
+<script src="assets/ppdb.js?v=20261218a"></script>
 </body>
 </html>

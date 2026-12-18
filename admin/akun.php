@@ -6,7 +6,7 @@
  * Password Baru opsional: kosong = tidak berubah.
  */
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../lib/bootstrap.php';
 
 $nav_active = 'akun';
 $pesan = '';

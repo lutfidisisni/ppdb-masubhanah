@@ -6,7 +6,7 @@
  * sebelum tayang (lihat README.md). Teks yang tampil diambil dari
  * tabel settings (diubah lewat halaman admin Pengaturan).
  */
-require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/lib/bootstrap.php';
 
 $ig = ltrim(setting('instagram', '@subhanah.official'), '@');
 $fb = ltrim(setting('facebook', '@subhanah.official'), '@');

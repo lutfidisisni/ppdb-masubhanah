@@ -8,7 +8,7 @@ Isi paket:
 - `index.php` — landing page (hero, tentang, keunggulan, 4 pilar, peminatan,
   alur, jadwal, poster, kontak).
 - `daftar.php` — formulir pendaftaran **multi-step 7 langkah** + halaman sukses
-  dengan nomor pendaftaran (format `PPDB-2027-G1-0001` untuk Gelombang I, `PPDB-2027-G2-0001` untuk Gelombang II — nomor urut dihitung per gelombang dari tanggal daftar).
+  dengan nomor pendaftaran (format `PPDB-2027-G1-0001` untuk Gelombang I, `PPDB-2027-G2-0001` untuk Gelombang II — nomor urut per gelombang adalah nomor terbesar yang ada + 1, jadi celah nomor di tengah tidak diisi ulang). Dilengkapi anti-spam: honeypot, jebakan waktu, dan batas pendaftaran per IP.
   Halaman sukses menyediakan tombol **Unduh Bukti Pendaftaran (PDF)**.
 - `unduh-bukti.php` — endpoint unduh bukti PDF (satu halaman A4: kop + nomor +
   nama + jalur + peminatan + gelombang + tanggal daftar). Dijaga token sesi
@@ -16,10 +16,15 @@ Isi paket:
   nomornya sendiri; tanpa token cocok mengembalikan 403.
 - `lib/fpdf.php` (+ `lib/font/*.json`) — pustaka FPDF 1.9 (Setasign) untuk
   pembuatan PDF, tanpa dependensi Composer.
-- `cek-nik.php` — endpoint AJAX untuk cek NIK saat mengetik.
-- `config.php` — kredensial database (satu file, mudah diisi).
+- `lib/bootstrap.php` — **kode inti aplikasi** (koneksi database, CSRF,
+  pengaturan, kop cetak, session yang diperkeras, pembatasan percobaan).
+  Semua halaman memuat file ini. Ikut masuk Git.
+- `cek-nik.php` — endpoint AJAX untuk cek NIK saat mengetik (POST +
+  batas permintaan per IP, agar NIK tidak tercatat di log server).
+- `config.php` — kredensial database saja. **Tidak masuk Git** (ada
+  password produksi). Contohnya: `config.example.php` (masuk Git).
 - `install.sql` — skema tabel `pendaftar` + `admin` + `settings` + `admin_logs`
-  + `backup_history`, beserta nilai awal pengaturan (tahun ajaran, jadwal,
+  + `backup_history` + `rate_limits`, beserta nilai awal pengaturan (tahun ajaran, jadwal,
   identitas, kontak).
 - `assets/style.css` — stylesheet (CSS murni).
 - `assets/ppdb.js` — logika multi-step, field kondisional, alamat otomatis,
@@ -41,8 +46,10 @@ Semua teks Bahasa Indonesia. Semua output di-escape (`htmlspecialchars`).
    - Buat user database + password, lalu tambahkan user ke database
      (beri semua hak/*All Privileges*).
 2. **Import `install.sql`** lewat phpMyAdmin (pilih database → tab *Import*).
-3. **Isi `config.php`**: `DB_NAME`, `DB_USER`, `DB_PASS`
+3. **Buat `config.php`**: salin `config.example.php` menjadi `config.php`,
+   lalu isi `DB_NAME`, `DB_USER`, `DB_PASS`
    (dan `DB_HOST`, biasanya `localhost`).
+   `config.php` tidak boleh masuk Git — file itu berisi password database.
 4. **Upload semua file** ke folder PPDB di hosting (misal folder
    `ppdb.masubhanah.com/` atau folder yang ditunjuk subdomain
    `ppdb.masubhanahsubah.com`).
@@ -58,6 +65,15 @@ Semua teks Bahasa Indonesia. Semua output di-escape (`htmlspecialchars`).
 8. **Arahkan subdomain** `ppdb.masubhanahsubah.com` ke folder PPDB
    (cPanel → *Domains* → *Subdomains*/*Redirects*) dan hapus aturan
    redirect lama bila masih ada.
+
+**Pemulihan bila server hilang:** kode inti seluruhnya ada di repo ini
+(termasuk `lib/bootstrap.php`), jadi situs bisa dipasang ulang dari nol
+dengan tiga bahan: repo ini + `config.php` (kredensial, disimpan
+terpisah dari Git) + backup database. Langkahnya sama seperti deploy
+baru di atas: buat database, import backup (atau `install.sql` untuk
+mulai kosong), salin `config.example.php` menjadi `config.php` dan
+isi kredensialnya, upload semua file, lalu buat akun admin pertama
+bila tabel `admin` masih kosong.
 
 ## 2. Placeholder yang HARUS diisi sekolah sebelum tayang
 

@@ -5,7 +5,7 @@
  * dan tren pendaftar harian 7 hari terakhir (tabel + grafik batang CSS).
  */
 require __DIR__ . '/auth.php';
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../lib/bootstrap.php';
 
 $nav_active = 'dashboard';
 

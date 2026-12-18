@@ -2,16 +2,31 @@
 /**
  * PPDB MA Subhanah Subah — Cek NIK (AJAX)
  * Dipanggil JavaScript saat calon siswa mengetik NIK.
- * GET ?nik=1234567890123456  ->  {"exists":true|false} atau {"error":"..."}
+ * POST nik=... [&kecuali=...]  ->  {"exists":true|false} atau {"error":"..."}
+ * Memakai POST (bukan GET) agar NIK tidak tercatat di log akses server,
+ * dan dibatasi jumlah permintaannya per IP agar tidak bisa dipakai
+ * menebak-nebak NIK yang sudah terdaftar.
  * NIK yang sudah terdaftar ditolak saat submit (cek ulang di daftar.php).
  */
-session_start();
-require __DIR__ . '/config.php';
+require_once __DIR__ . '/lib/bootstrap.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-$nik = isset($_GET['nik']) ? trim((string) $_GET['nik']) : '';
-$kecuali = isset($_GET['kecuali']) ? (int) $_GET['kecuali'] : 0;
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['error' => 'Metode tidak diizinkan.']);
+    exit;
+}
+
+if (rate_limit_count('cek-nik', client_ip(), 60) >= 30) {
+    http_response_code(429);
+    echo json_encode(['error' => 'Terlalu banyak permintaan. Coba lagi sebentar.']);
+    exit;
+}
+rate_limit_record('cek-nik', client_ip());
+
+$nik = isset($_POST['nik']) ? trim((string) $_POST['nik']) : '';
+$kecuali = isset($_POST['kecuali']) ? (int) $_POST['kecuali'] : 0;
 
 if (!preg_match('/^[0-9]{16}$/', $nik)) {
     echo json_encode(['error' => 'NIK harus 16 digit angka.']);

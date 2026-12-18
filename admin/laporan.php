@@ -6,7 +6,7 @@
  * ubah status, hapus, export Excel, cetak (kertas F4).
  */
 require __DIR__ . '/auth.php';
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../lib/bootstrap.php';
 
 $nav_active = 'laporan';
 $pesan = '';

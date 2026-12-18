@@ -122,6 +122,18 @@ CREATE TABLE IF NOT EXISTS `admin_logs` (
   KEY `idx_aksi` (`aksi`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Pembatasan percobaan (rate limit login, formulir, cek NIK).
+-- Dibuat otomatis oleh lib/bootstrap.php saat pertama dipakai;
+-- dicantumkan di sini agar instalasi baru langsung lengkap.
+CREATE TABLE IF NOT EXISTS `rate_limits` (
+  `id`         INT NOT NULL AUTO_INCREMENT,
+  `kunci`      VARCHAR(64) NOT NULL,
+  `ip`         VARCHAR(45) NOT NULL DEFAULT '',
+  `created_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `idx_kunci_ip_waktu` (`kunci`, `ip`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Nilai awal pengaturan (sesuai poster/banner resmi PPDB; bisa diubah di admin Pengaturan)
 INSERT IGNORE INTO `settings` (`kunci`, `nilai`) VALUES
   ('tahun_ajaran', '2027/2028'),
