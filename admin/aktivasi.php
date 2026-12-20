@@ -3,12 +3,16 @@
  * PPDB MA Subhanah Subah — Aktivasi aplikasi.
  *
  * Halaman ini hanya tampil selama aplikasi belum diaktifkan
- * (pengaturan lisensi_aktif bukan '1'). Kode aktivasi dipegang
- * pengembang; yang dibandingkan di sini adalah sidik jari
- * SHA-256-nya dari pengaturan lisensi_hash — kode aslinya tidak
- * pernah disimpan di server. Percobaan dibatasi per IP seperti
- * login admin agar kode tidak bisa ditebak berulang-ulang.
- * Tidak perlu login admin: kode aktivasi itu sendiri kredensialnya.
+ * (pengaturan lisensi_aktif bukan '1' dan masa uji coba tidak
+ * sedang berjalan). Kode aktivasi dipegang pengembang; yang
+ * dibandingkan di sini adalah sidik jari SHA-256-nya dari
+ * pengaturan lisensi_hash — kode aslinya tidak pernah disimpan di
+ * server. Kode uji coba (lisensi_trial_hash) juga diterima di sini:
+ * sekali dimasukkan, masa uji coba berjalan lisensi_trial_hari
+ * hari sejak saat itu lalu aplikasi terkunci kembali. Percobaan
+ * dibatasi per IP seperti login admin agar kode tidak bisa ditebak
+ * berulang-ulang. Tidak perlu login admin: kode itu sendiri
+ * kredensialnya.
  */
 require_once __DIR__ . '/../lib/bootstrap.php';
 
@@ -30,8 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // (tanda hubung/spasi pada kode tidak ikut dihitung).
         $kode = strtoupper((string) (isset($_POST['kode']) ? $_POST['kode'] : ''));
         $kode = preg_replace('/[^A-Z0-9]/', '', $kode);
+        $hashKode = hash('sha256', $kode);
         $hashTersimpan = setting('lisensi_hash', '');
-        if ($hashTersimpan !== '' && hash_equals($hashTersimpan, hash('sha256', $kode))) {
+        $hashTrial = setting('lisensi_trial_hash', '');
+        if ($hashTersimpan !== '' && hash_equals($hashTersimpan, $hashKode)) {
             try {
                 $stmt = db()->prepare(
                     'INSERT INTO settings (kunci, nilai) VALUES (\'lisensi_aktif\', \'1\')'
@@ -44,6 +50,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             } catch (PDOException $ex) {
                 $error = 'Tidak dapat terhubung ke database. Periksa config.php.';
+            }
+        } elseif ($hashTrial !== '' && hash_equals($hashTrial, $hashKode)) {
+            if ((int) setting('lisensi_trial_mulai', '0') > 0) {
+                // Kode uji coba sekali pakai. Halaman ini hanya tampil
+                // bila aplikasi terkunci, jadi masa cobanya sudah
+                // berakhir dan tidak bisa dimulai ulang dengan kode
+                // yang sama.
+                rate_limit_record('aktivasi', client_ip());
+                log_admin('Gagal Aktivasi', 'Kode uji coba sudah pernah digunakan.');
+                $error = 'Kode uji coba sudah pernah digunakan dan masa cobanya telah berakhir. Hubungi pengembang untuk aktivasi.';
+            } else {
+                try {
+                    $stmt = db()->prepare(
+                        'INSERT INTO settings (kunci, nilai) VALUES (\'lisensi_trial_mulai\', :mulai)'
+                        . ' ON DUPLICATE KEY UPDATE nilai = VALUES(nilai)'
+                    );
+                    $stmt->execute([':mulai' => (string) time()]);
+                    rate_limit_clear('aktivasi', client_ip());
+                    log_admin('Aktivasi Uji Coba', 'Aplikasi diaktifkan dengan kode uji coba.');
+                    header('Location: login.php?aktivasi=sukses');
+                    exit;
+                } catch (PDOException $ex) {
+                    $error = 'Tidak dapat terhubung ke database. Periksa config.php.';
+                }
             }
         } else {
             rate_limit_record('aktivasi', client_ip());
@@ -67,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="card login-card">
       <h2 class="text-center">Aktivasi Aplikasi PPDB</h2>
       <p class="text-center muted">MA Subhanah Subah</p>
-      <p class="text-center">Aplikasi ini belum diaktifkan. Masukkan kode aktivasi dari pengembang untuk mengaktifkan.</p>
+      <p class="text-center">Aplikasi ini belum diaktifkan. Masukkan kode aktivasi atau kode uji coba dari pengembang untuk mengaktifkan.</p>
       <?php if ($error !== ''): ?>
       <div class="alert alert-error"><?php echo e($error); ?></div>
       <?php endif; ?>

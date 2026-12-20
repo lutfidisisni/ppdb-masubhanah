@@ -329,23 +329,56 @@ if (!function_exists('rate_limit_clear')) {
 // ============================================================
 // LISENSI / AKTIVASI APLIKASI
 // ============================================================
-// Aplikasi hanya bisa dipakai bila pengaturan lisensi_aktif = '1'.
-// Bila belum aktif, landing page tetap terbuka (tombol daftar
-// nonaktif), formulir pendaftaran menampilkan pemberitahuan sopan,
-// dan halaman admin diarahkan ke admin/aktivasi.php untuk memasukkan
-// kode aktivasi dari pengembang. Sidik jari (SHA-256) kode aktivasi
+// Aplikasi hanya bisa dipakai bila pengaturan lisensi_aktif = '1',
+// atau selama masa uji coba berjalan (lihat di bawah). Bila belum
+// aktif, landing page tetap terbuka (tombol daftar nonaktif),
+// formulir pendaftaran menampilkan pemberitahuan sopan, dan halaman
+// admin diarahkan ke admin/aktivasi.php untuk memasukkan kode
+// aktivasi dari pengembang. Sidik jari (SHA-256) kode aktivasi
 // disimpan di pengaturan lisensi_hash — kode aslinya TIDAK ada di
 // kode program maupun database. Data pendaftar tidak disentuh sama
 // sekali oleh kunci ini.
+//
+// Kode uji coba (trial) terpisah dari kode aktivasi penuh: sidik
+// jarinya di pengaturan lisensi_trial_hash. Sekali dimasukkan,
+// waktu mulainya dicatat di lisensi_trial_mulai dan aplikasi
+// terbuka selama lisensi_trial_hari hari (bawaan 7) dihitung sejak
+// aktivasi uji coba itu, lalu terkunci kembali dengan sendirinya.
+// Kode uji coba hanya bisa dipakai satu kali; aktivasi penuh tetap
+// bisa dilakukan kapan pun, termasuk selama masa uji coba.
 
 /**
- * Apakah aplikasi sudah diaktifkan? Pengaturan yang belum ada
- * dianggap belum aktif (gagal tertutup / fail-closed).
+ * Kapan masa uji coba berakhir (timestamp Unix)? 0 bila uji coba
+ * belum pernah diaktifkan.
+ */
+if (!function_exists('lisensi_trial_berakhir')) {
+    function lisensi_trial_berakhir(): int
+    {
+        $mulai = (int) setting('lisensi_trial_mulai', '0');
+        if ($mulai <= 0) {
+            return 0;
+        }
+        $hari = (int) setting('lisensi_trial_hari', '7');
+        if ($hari <= 0) {
+            $hari = 7;
+        }
+        return $mulai + $hari * 86400;
+    }
+}
+
+/**
+ * Apakah aplikasi sudah diaktifkan (penuh atau masa uji coba masih
+ * berjalan)? Pengaturan yang belum ada dianggap belum aktif (gagal
+ * tertutup / fail-closed).
  */
 if (!function_exists('lisensi_aktif')) {
     function lisensi_aktif(): bool
     {
-        return setting('lisensi_aktif', '0') === '1';
+        if (setting('lisensi_aktif', '0') === '1') {
+            return true;
+        }
+        $berakhir = lisensi_trial_berakhir();
+        return $berakhir > 0 && time() < $berakhir;
     }
 }
 

@@ -323,9 +323,21 @@ Aplikasi hanya bisa dipakai bila pengaturan `lisensi_aktif` di tabel
   dengan `lisensi_hash`; percobaan dibatasi 5 kali per 15 menit per
   IP. Berhasil → `lisensi_aktif` menjadi `'1'` dan aplikasi normal
   lagi.
+- **Kode uji coba (trial):** terpisah dari kode aktivasi penuh.
+  Isi `lisensi_trial_hash` dengan SHA-256 kode uji coba yang
+  dinormalisasi dan `lisensi_trial_hari` dengan lama masa coba
+  (bawaan 7). Kode dimasukkan di `admin/aktivasi.php` yang sama;
+  sekali berhasil, waktu mulai dicatat di `lisensi_trial_mulai` dan
+  aplikasi terbuka penuh selama masa coba dihitung sejak aktivasi
+  itu, lalu terkunci kembali dengan sendirinya. Kode uji coba hanya
+  bisa dipakai satu kali — sesudah masa cobanya berakhir, kode yang
+  sama ditolak. Aktivasi penuh tetap bisa dilakukan kapan pun,
+  termasuk selama masa uji coba. Mengosongkan `lisensi_trial_mulai`
+  membuat kode uji coba segar lagi (untuk pengujian pengembang).
 - **Jalan keluar pengembang:** bila kode hilang, ubah langsung
   `lisensi_aktif` menjadi `'1'` di tabel `settings` lewat
   phpMyAdmin/Terminal.
 
-Kode aktivasi aslinya tidak disimpan di kode program maupun database
-— yang tersimpan hanya sidik jari SHA-256-nya di `lisensi_hash`.
+Kode aktivasi dan kode uji coba aslinya tidak disimpan di kode
+program maupun database — yang tersimpan hanya sidik jari
+SHA-256-nya di `lisensi_hash` dan `lisensi_trial_hash`.
